@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>重構組織與賦能人才｜AI-First 精銳組織 董事會簡報</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Playfair+Display:wght@600;700&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#F3EBDD;--sand:#EAE0CC;--ink:#2A2420;--muted:#5F5346;
+  --gold:#A9864A;--gold2:#C8A96A;--wine:#6E1F2F;--navy:#1F2E4D;
+  --ease:cubic-bezier(.22,.61,.36,1);--ease2:cubic-bezier(.65,0,.35,1);
+  --mx:0;--my:0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#EFE6D4;color:var(--ink);
+  font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+
+/* ---------- Marble background ---------- */
+.bg{position:fixed;inset:0;overflow:hidden;z-index:0}
+.marble{position:absolute;inset:-10%;
+  background:
+   radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.75),transparent 48%),
+   radial-gradient(ellipse at 85% 88%,rgba(214,192,152,.45),transparent 55%),
+   linear-gradient(118deg,transparent 0 31%,rgba(169,134,74,.10) 31.2%,transparent 31.6% 100%),
+   linear-gradient(128deg,transparent 0 58%,rgba(120,100,80,.07) 58.15%,transparent 58.5% 100%),
+   linear-gradient(104deg,transparent 0 76%,rgba(169,134,74,.08) 76.1%,transparent 76.4% 100%),
+   repeating-linear-gradient(115deg,transparent 0 180px,rgba(169,134,74,.035) 181px,transparent 184px 320px),
+   linear-gradient(160deg,#F7F1E6 0%,#F3EBDD 45%,#EAE0CC 100%);
+  background-size:140% 140%,140% 140%,200% 200%,200% 200%,200% 200%,auto,auto;
+  animation:marble 70s ease-in-out infinite alternate}
+@keyframes marble{0%{background-position:0 0,100% 100%,0 0,0 0,0 0,0 0,0 0}
+  100%{background-position:20% 15%,80% 70%,60% 30%,-40% 20%,30% -30%,300px 0,0 0}}
+.glow{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;pointer-events:none}
+.g1{width:620px;height:620px;left:-120px;top:-160px;background:radial-gradient(circle,rgba(212,175,100,.55),transparent 65%);animation:float1 22s ease-in-out infinite alternate}
+.g2{width:720px;height:720px;right:-200px;bottom:-260px;background:radial-gradient(circle,rgba(200,160,110,.45),transparent 65%);animation:float2 28s ease-in-out infinite alternate}
+@keyframes float1{to{transform:translate(260px,180px) scale(1.15)}}
+@keyframes float2{to{transform:translate(-240px,-160px) scale(1.1)}}
+
+/* ---------- Chrome ---------- */
+#progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:50;background:rgba(169,134,74,.12)}
+#progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8A6420,#A0662E,#6E1F2F,#1F2E4D);transition:width .8s var(--ease)}
+#viewport{position:fixed;inset:0;z-index:2}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+#dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:9px}
+#dots button{width:14px;height:12px;border:0;padding:0;cursor:pointer;background:rgba(169,134,74,.35);
+  clip-path:polygon(50% 0,100% 100%,0 100%);transition:transform .35s var(--ease),background .35s}
+#dots button:hover{transform:scale(1.35);background:var(--gold)}
+#dots button.on{background:linear-gradient(180deg,#6E1F2F,#A9864A);transform:scale(1.5)}
+#controls{position:fixed;right:22px;bottom:18px;z-index:40;display:flex;align-items:center;gap:10px;
+  background:rgba(250,246,238,.78);backdrop-filter:blur(6px);border:1px solid rgba(169,134,74,.4);padding:6px 10px;border-radius:999px}
+#controls button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(169,134,74,.55);background:transparent;
+  color:var(--wine);font-size:18px;cursor:pointer;transition:background .3s,transform .3s}
+#controls button:hover{background:rgba(169,134,74,.15);transform:translateY(-1px)}
+#count{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--muted);min-width:56px;text-align:center;letter-spacing:.08em}
+#hint{position:fixed;left:50%;transform:translateX(-50%);top:12px;transition:opacity 1s;z-index:40;font-size:12px;color:#8C7D6B;letter-spacing:.06em;opacity:.85}
+
+/* ---------- Slides ---------- */
+.slide{position:absolute;inset:0;padding:78px 120px 90px;opacity:0;pointer-events:none;
+  transform:translateX(70px) scale(.975);transition:opacity .9s var(--ease),transform 1.05s var(--ease)}
+.slide.before{transform:translateX(-70px) scale(.975)}
+.slide.active{opacity:1;pointer-events:auto;transform:none}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .9s var(--ease);
+  transition-delay:calc(var(--i,0)*85ms + 220ms)}
+.active .rv{opacity:1;transform:none}
+.px{transform:translate(calc(var(--mx)*var(--d,10)*1px),calc(var(--my)*var(--d,10)*1px));transition:transform .6s var(--ease)}
+
+/* ---------- Type ---------- */
+.gt{background:linear-gradient(118deg,#7A5517 0%,#8C5A2B 35%,#6E1F2F 70%,#1F2E4D 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.gt-l{background:linear-gradient(118deg,#FFF4DA 0%,#F0D9A4 45%,#E0B978 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.kick{font-family:'Cormorant Garamond',serif;font-size:19px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);
+  display:flex;align-items:center;gap:14px;font-weight:600}
+.kick::before{content:"";width:46px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+h1,h2,h3,h4{font-family:'Noto Serif TC','Playfair Display',serif;margin:0;font-weight:900}
+h2{font-size:46px;line-height:1.25;margin-top:12px;letter-spacing:.01em}
+.lead{font-size:21px;line-height:1.65;color:var(--ink);margin:14px 0 0;max-width:1180px}
+.lead b{color:var(--wine)}
+.gline{height:1px;background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--gold) 80%,transparent);margin:22px 0}
+.small{font-size:14px;color:var(--muted);line-height:1.6}
+.num{font-family:'Playfair Display','Noto Serif TC',serif;font-weight:700}
+.tag{display:inline-block;font-size:12.5px;letter-spacing:.08em;padding:3px 10px;border:1px solid rgba(169,134,74,.55);border-radius:999px;color:#7A5517;background:rgba(255,250,240,.6)}
+
+/* ---------- Cards ---------- */
+.card{background:rgba(255,252,246,.66);border:1px solid rgba(169,134,74,.32);border-radius:6px;padding:22px 24px;position:relative;
+  transition:transform .45s var(--ease),box-shadow .45s var(--ease),background .45s}
+.card:hover{transform:translateY(-4px);background:rgba(255,252,246,.9);box-shadow:0 14px 30px -18px rgba(110,31,47,.35)}
+.card::before{content:"";position:absolute;left:24px;right:24px;top:0;height:2px;background:linear-gradient(90deg,#A9864A,#6E1F2F 60%,transparent)}
+.card h4{font-size:22px;margin-bottom:8px}
+.card ul{margin:8px 0 0;padding-left:18px;font-size:15.5px;line-height:1.7;color:#3A322B}
+.card li::marker{color:var(--gold)}
+.arch{border:1px solid rgba(169,134,74,.55);border-radius:999px 999px 6px 6px}
+.grid{display:grid;gap:22px}
+
+/* ---------- Pyramid ---------- */
+.pyr{display:flex;flex-direction:column;gap:6px;position:relative}
+.layer{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;
+  transition:transform .45s var(--ease),filter .45s;position:relative;padding:0 8px}
+.layer:hover,.layer.hl{transform:scale(1.035);filter:brightness(1.1) saturate(1.1)}
+.layer .lt{font-family:'Noto Serif TC',serif;font-weight:900;font-size:19px;line-height:1.2}
+.layer .ls{font-size:12.5px;margin-top:3px;letter-spacing:.04em;opacity:.92}
+.layer.dark .ls{color:#F3E3C2}.layer.lightl .ls{color:#4A3B2E}
+.pyr .layer{opacity:0;transform:translateY(18px)}
+.active .pyr .layer{opacity:1;transform:none;transition:opacity .7s var(--ease),transform .8s var(--ease),filter .45s;transition-delay:calc(var(--li)*110ms + 300ms),calc(var(--li)*110ms + 300ms),0s}
+.active .pyr .layer:hover,.active .pyr .layer.hl{transform:scale(1.035);transition-delay:0s}
+.panel{min-height:160px}
+#pn-tco h4{font-size:20px;margin:2px 0 4px}#pn-tco .pk{display:none}#pn-tco p{font-size:14.5px;line-height:1.6}
+.panel .pk{font-family:'Cormorant Garamond',serif;letter-spacing:.24em;color:var(--gold);font-size:15px;text-transform:uppercase}
+.panel h4{font-size:28px;margin:6px 0 10px}
+.panel p{font-size:16.5px;line-height:1.75;margin:0;color:#3A322B}
+.panel ul{margin:6px 0 0;padding-left:18px;font-size:16px;line-height:1.75}
+
+/* ---------- Avatar ---------- */
+.avatar{border-radius:50%;padding:5px;background:conic-gradient(from 210deg,#7A5517,#E6C98A,#A0662E,#6E1F2F,#E6C98A,#7A5517);cursor:pointer;flex:none}
+.avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:top center;background:#FBF7EF;border:2px solid #FBF7EF}
+.avatar.arched{border-radius:999px 999px 18px 18px}
+.avatar.arched img{border-radius:999px 999px 14px 14px}
+.foot{position:absolute;left:120px;right:120px;bottom:30px;display:flex;align-items:center;gap:12px;font-size:13px;color:#7D6E5C;letter-spacing:.05em}
+.foot .avatar{width:38px;height:38px;padding:2px}
+.foot .ln{flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.foot .pg{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--gold)}
+
+/* ---------- Charts ---------- */
+.bar{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);transition:transform 1.4s var(--ease2)}
+.active .bar{transform:scaleX(1)}
+.vbar{transform-box:fill-box;transform-origin:center bottom;transform:scaleY(0);transition:transform 1.4s var(--ease2)}
+.active .vbar{transform:scaleY(1)}
+.ring{transition:stroke-dashoffset 1.8s var(--ease2);transition-delay:.4s}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s var(--ease2);transition-delay:.5s}
+.active .draw{stroke-dashoffset:0}
+.bar:nth-of-type(2),.vbar:nth-of-type(2){transition-delay:.15s}
+
+/* ---------- Overlays ---------- */
+#overview{position:fixed;inset:0;z-index:60;background:rgba(243,235,221,.96);backdrop-filter:blur(4px);display:none;padding:60px 80px;overflow:auto}
+#overview.on{display:block;animation:fade .4s var(--ease)}
+#overview h3{font-size:30px;margin-bottom:24px}
+#ovgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+#ovgrid button{text-align:left;border:1px solid rgba(169,134,74,.45);background:rgba(255,252,246,.8);padding:18px;border-radius:6px;cursor:pointer;
+  font-size:16px;line-height:1.5;color:var(--ink);transition:transform .3s var(--ease),box-shadow .3s}
+#ovgrid button:hover{transform:translateY(-3px);box-shadow:0 10px 24px -14px rgba(110,31,47,.4)}
+#ovgrid button.on{border-color:var(--wine)}
+#ovgrid .n{font-family:'Playfair Display',serif;font-size:28px;display:block}
+#modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(42,36,32,.35)}
+#modal.on{display:flex;animation:fade .35s var(--ease)}
+#modal .box{width:min(640px,88vw);background:#FBF7EF;border:1px solid var(--gold);border-radius:8px;padding:34px 38px;position:relative;
+  animation:pop .45s var(--ease);box-shadow:0 30px 60px -30px rgba(42,36,32,.6)}
+#modal .box::before{content:"";position:absolute;inset:8px;border:1px solid rgba(169,134,74,.35);border-radius:5px;pointer-events:none}
+#modal h4{font-size:28px;margin:8px 0 12px}
+#modal p{font-size:17px;line-height:1.8;margin:0}
+#modal .x{position:absolute;right:16px;top:12px;border:0;background:none;font-size:26px;color:var(--wine);cursor:pointer}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.96)}}
+#picker{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="bg"><div class="marble"></div><div class="glow g1"></div><div class="glow g2"></div></div>
+<div id="progress"><i></i></div>
+
+<div id="viewport"><div id="stage">
+
+<!-- ===================== 1. COVER ===================== -->
+<section class="slide no-foot" data-title="封面｜AI-First 精銳組織">
+  <svg class="px" style="--d:-14;position:absolute;right:40px;top:60px" width="820" height="780" viewBox="0 0 820 780" aria-hidden="true">
+    <defs>
+      <linearGradient id="pg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A1A28"/><stop offset="1" stop-color="#7A3A2A"/></linearGradient>
+      <linearGradient id="pg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5A2E"/><stop offset="1" stop-color="#A77A45"/></linearGradient>
+      <linearGradient id="pg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C29E68"/><stop offset="1" stop-color="#D6BC8E"/></linearGradient>
+      <linearGradient id="pg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3D2B0"/><stop offset="1" stop-color="#EFE3CB"/></linearGradient>
+      <linearGradient id="goldL" x1="0" x2="1"><stop offset="0" stop-color="#7A5517"/><stop offset=".5" stop-color="#E6C98A"/><stop offset="1" stop-color="#7A5517"/></linearGradient>
+    </defs>
+    <polygon points="410,40 500,210 320,210" fill="url(#pg1)"/>
+    <polygon points="314,222 506,222 590,380 230,380" fill="url(#pg2)"/>
+    <polygon points="224,392 596,392 680,550 140,550" fill="url(#pg3)"/>
+    <polygon points="134,562 686,562 770,720 50,720" fill="url(#pg4)"/>
+    <polygon points="410,20 800,740 20,740" fill="none" stroke="url(#goldL)" stroke-width="1.2"/>
+    <line x1="0" y1="760" x2="820" y2="760" stroke="url(#goldL)" stroke-width="1"/>
+    <text x="410" y="178" text-anchor="middle" font-family="Cormorant Garamond" font-size="22" fill="#F0D9A4" letter-spacing="4">VISION</text>
+    <text x="410" y="312" text-anchor="middle" font-family="Cormorant Garamond" font-size="22" fill="#FFF0D0" letter-spacing="4">STRATEGY</text>
+    <text x="410" y="482" text-anchor="middle" font-family="Cormorant Garamond" font-size="22" fill="#4A2A1A" letter-spacing="4">TACTICS</text>
+    <text x="410" y="652" text-anchor="middle" font-family="Cormorant Garamond" font-size="22" fill="#5A4430" letter-spacing="4">EXECUTION</text>
+  </svg>
+  <div class="px" style="--d:10;position:absolute;right:110px;top:300px">
+    <div class="avatar arched" style="width:250px;height:310px" title="點擊更換大頭照"><img alt="Howard Liao 大頭照" data-avatar></div>
+  </div>
+  <div style="position:relative;max-width:820px;margin-top:70px">
+    <div class="kick rv">Board Briefing · 2027 AI Transformation</div>
+    <h1 class="rv gt" style="font-size:76px;line-height:1.18;margin-top:26px">重構組織與賦能人才</h1>
+    <h1 class="rv gt" style="font-size:44px;line-height:1.35;margin-top:10px">打造產值倍增的 AI-First 精銳隊</h1>
+    <div class="gline rv" style="width:520px;margin:34px 0 26px"></div>
+    <p class="rv" style="font-size:22px;line-height:1.7;color:#3A322B;margin:0">打破組織慣性，釋放團隊潛能與人均產值<br><span style="color:#6B5E50;font-size:18px">Smart Factory 情境｜從 Learning Impact 走向 Business Impact</span></p>
+    <div class="rv" style="margin-top:56px;display:flex;align-items:center;gap:16px">
+      <span style="font-family:'Playfair Display',serif;font-size:26px" class="gt">Howard Liao</span>
+      <span class="tag">董事會 · 高階主管 簡報</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. EXEC SUMMARY / OGSM ===================== -->
+<section class="slide" data-title="執行摘要｜OGSM">
+  <div class="kick rv">Executive Summary · OGSM</div>
+  <h2 class="rv gt">AI 的瓶頸不在工具，而在組織：<br>以六構面協同轉型，把「有人用」變成「有損益」</h2>
+  <div style="display:grid;grid-template-columns:600px 1fr;gap:56px;margin-top:34px">
+    <div class="pyr rv" id="pyr-ogsm" style="width:600px;height:500px" data-top="0.14" data-panel="pn-ogsm" data-layers='[
+      {"t":"Objective","s":"成為 AI-First 精銳製造組織","d":"以 AI 重構人機分工，讓人均產值與決策速度同步倍增；AI 投資必須說得清楚要解決哪一個經營問題。"},
+      {"t":"Goals","s":"2027 年證明 P&L 貢獻","d":"延續已驗證的高覆蓋率與工時節省，2027 年的目標從 Learning Impact 升級為 Business Impact：營收、毛利、成本、風險四項至少各有一個可稽核指標。"},
+      {"t":"Strategies","s":"技術 · 流程 · 組織 · 能力","d":"四條主軸同步推進：可複製的技術部署、依價值與可行性排序的流程改造、Rank-Extract-Split-Enrich-Test 職位重構、意願／時間／能力三位一體的人才發展。"},
+      {"t":"Measures","s":"覆蓋率 · 工時 · 損益 · 合規","d":"儀表板四類指標：AI 能力覆蓋率、可釋放容量（小時）、轉化為損益的金額、治理合規（ISO 42001／27001 稽核、EU AI Act 風險分級完成率）。"}
+    ]'></div>
+    <div>
+      <div class="card rv panel" id="pn-ogsm"></div>
+      <div class="grid rv" style="grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px">
+        <div class="card" style="padding:18px"><div class="small">組織使用深度落差</div><div class="num gt" style="font-size:44px"><span data-count="16">0</span>×</div><div class="small">領先 vs 一般企業</div></div>
+        <div class="card" style="padding:18px"><div class="small">標竿案例年省工時</div><div class="num gt" style="font-size:44px"><span data-count="75800">0</span></div><div class="small">小時／年 ≈ 36 FTE</div></div>
+        <div class="card" style="padding:18px"><div class="small">年生產力價值</div><div class="num gt" style="font-size:44px"><span data-count="2289">0</span>萬</div><div class="small">尚待轉為損益</div></div>
+      </div>
+      <p class="small rv" style="margin-top:16px">游標移到左側各層可查看說明，點擊可展開完整內容。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. DIAGNOSIS ===================== -->
+<section class="slide" data-title="現況診斷｜個人有感、組織未深">
+  <div class="kick rv">Situation · 現況診斷</div>
+  <h2 class="rv gt">員工已經在用 AI，差距出現在組織的使用深度</h2>
+  <p class="lead rv">同一套工具，領先企業把 AI <b>接進流程與內部系統</b>；多數企業仍停在<b>個人問答</b>。這是組織設計問題，不是採購問題。</p>
+  <div style="display:grid;grid-template-columns:420px 1fr;gap:50px;margin-top:36px;align-items:center">
+    <div class="card rv" style="text-align:center;padding:28px">
+      <svg width="260" height="260" viewBox="0 0 260 260" role="img" aria-label="86% 使用者表示 AI 讓工作變快">
+        <defs><linearGradient id="rg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A6420"/><stop offset=".6" stop-color="#6E1F2F"/><stop offset="1" stop-color="#1F2E4D"/></linearGradient></defs>
+        <circle cx="130" cy="130" r="100" fill="none" stroke="rgba(169,134,74,.18)" stroke-width="18"/>
+        <circle class="ring" cx="130" cy="130" r="100" fill="none" stroke="url(#rg1)" stroke-width="18" stroke-linecap="round"
+          transform="rotate(-90 130 130)" stroke-dasharray="628.3" stroke-dashoffset="628.3" data-off="87.96"/>
+        <text x="130" y="140" text-anchor="middle" font-family="Playfair Display" font-weight="700" font-size="58" fill="url(#rg1)"><tspan data-count="86">0</tspan>%</text>
+        <text x="130" y="172" text-anchor="middle" font-size="14" fill="#5F5346">工作速度變快</text>
+      </svg>
+      <div class="small" style="margin-top:6px">個人層面：約 9,700 名受訪使用者中，86% 認為 AI 提升工作速度</div>
+    </div>
+    <div class="card rv" style="padding:30px 34px">
+      <div style="font-family:'Noto Serif TC';font-weight:700;font-size:20px;margin-bottom:12px">組織層面的「倍數落差」</div>
+      <svg width="860" height="300" viewBox="0 0 860 300" role="img" aria-label="使用深度倍數比較長條圖">
+        <defs><linearGradient id="bg1" x1="0" x2="1"><stop offset="0" stop-color="#C8A96A"/><stop offset=".55" stop-color="#8C5A2B"/><stop offset="1" stop-color="#6E1F2F"/></linearGradient></defs>
+        <g font-size="15" fill="#3A322B">
+          <text x="0" y="52">台灣人均使用量 vs 人口預期</text>
+          <text x="0" y="142">企業內前 5% vs 中位數員工</text>
+          <text x="0" y="232">領先企業 vs 一般企業（每人）</text>
+        </g>
+        <rect class="bar" x="250" y="30" width="73" height="34" rx="3" fill="url(#bg1)"/>
+        <rect class="bar" x="250" y="120" width="210" height="34" rx="3" fill="url(#bg1)" style="transition-delay:.15s"/>
+        <rect class="bar" x="250" y="210" width="560" height="34" rx="3" fill="url(#bg1)" style="transition-delay:.3s"/>
+        <g font-family="Playfair Display" font-weight="700" font-size="24" fill="#6E1F2F">
+          <text x="334" y="56"><tspan data-count="2.08" data-dec="2">0</tspan>×</text>
+          <text x="472" y="146"><tspan data-count="6">0</tspan>×</text>
+          <text x="822" y="236" text-anchor="end" fill="#FFF4DA"><tspan data-count="16">0</tspan>×</text>
+        </g>
+        <line x1="250" y1="12" x2="250" y2="262" stroke="#A9864A" stroke-width="1"/>
+        <text x="250" y="288" font-size="12.5" fill="#7D6E5C">台灣人均使用量排名 121 國中第 31 名</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. ROOT CAUSE ===================== -->
+<section class="slide" data-title="根因｜組織上下未同步轉型">
+  <div class="kick rv">Complication · 根因分析</div>
+  <h2 class="rv gt">AI 導入卡關，是因為組織上下沒有同步轉型</h2>
+  <p class="lead rv">三個層級各有斷點：<b>高階缺優先序、中階缺餘裕、基層缺安全感</b>。只解其中一層，另外兩層會把成果拉回原點。</p>
+  <div style="display:grid;grid-template-columns:640px 1fr;gap:56px;margin-top:30px">
+    <div class="pyr rv" style="width:640px;height:470px" data-top="0.16" data-panel="pn-root" data-layers='[
+      {"t":"高階主管","s":"策略未對齊經營目標","d":"<ul><li>AI 投資未對齊營運目標，說不清要解決哪個經營問題</li><li>缺乏優先順序，各部門自行試點，資源分散</li><li>成效只看帳號數、使用量，沒有追蹤經營效益</li></ul>"},
+      {"t":"中階主管","s":"背負當期績效、角色不明","d":"<ul><li>背著當期績效，沒有餘裕重新設計工作流程</li><li>不確定 AI 進來後自己要管什麼</li><li>考核與獎酬沿用舊制，改流程的風險由自己承擔</li></ul>"},
+      {"t":"基層員工","s":"停在個人作業、不敢分享","d":"<ul><li>AI 只用在個人作業，沒有進入部門流程</li><li>缺乏實作機會與訓練時間，也缺少實際專案練習</li><li>擔心工作被取代或被貼標籤，不敢分享、不願主動嘗試</li></ul>"}
+    ]'></div>
+    <div>
+      <div class="card rv panel" id="pn-root"></div>
+      <div class="card rv" style="margin-top:20px;background:rgba(110,31,47,.06)">
+        <h4 class="gt" style="font-size:20px">Smart Factory 的放大效應</h4>
+        <p style="margin:0;font-size:16px;line-height:1.75">產線主管的 KPI 以良率、OEE、交期為主，流程改造若未進考核，就會被當期出貨壓力排擠；跨廠區各自試點，則會在 MES、ERP 介接上重複投資，推高 TCO。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5. SIX DIMENSIONS ===================== -->
+<section class="slide" data-title="框架｜六大構面系統協同">
+  <div class="kick rv">Framework · 六大構面</div>
+  <h2 class="rv gt">轉型的關鍵不在技術，而在六大構面的系統性協同</h2>
+  <div style="display:grid;grid-template-columns:680px 1fr;gap:48px;margin-top:30px;align-items:start">
+    <div style="position:relative">
+      <div class="pyr rv" style="width:620px;height:520px" data-top="0.14" data-panel="pn-six" data-layers='[
+        {"t":"Strategy","s":"策略對齊｜願景","d":"AI 要支持哪一項營運目標？由董事會與經營團隊定義「要解決的經營問題」與優先順序，避免部門各自試點、資源分散。"},
+        {"t":"Culture","s":"文化與領導｜策略","d":"主管是否帶頭使用，並容許試行失敗？高階示範與心理安全感，決定基層是否敢於分享與嘗試。"},
+        {"t":"Structure · Process","s":"組織設計 · 流程再造｜戰術","d":"誰負責跨部門推動、權責是否清楚？哪些流程已依人機分工重新設計？戰術層把策略轉為可執行的改造清單。"},
+        {"t":"Technology · People","s":"技術部署 · 能力發展｜執行","d":"工具、資料與資安規範是否全公司一致？各職務的能力標準、訓練與激勵是否到位？執行層決定能否規模化。"}
+      ]'></div>
+      <div class="rv" style="position:absolute;left:630px;top:0;bottom:0;width:36px;display:flex;align-items:center">
+        <div style="height:100%;width:1px;background:linear-gradient(180deg,transparent,#A9864A,transparent)"></div>
+        <div style="writing-mode:vertical-rl;font-size:14px;letter-spacing:.3em;color:#7A5517;margin-left:8px">Performance 組織效能</div>
+      </div>
+    </div>
+    <div>
+      <div class="card rv panel" id="pn-six"></div>
+      <div class="card rv" style="margin-top:20px">
+        <h4 class="gt" style="font-size:20px">Performance：四個損益出口</h4>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;font-size:16px">
+          <div>▲ 增加營收</div><div>▲ 增加毛利</div><div>▼ 降低成本</div><div>▼ 降低風險</div>
+        </div>
+        <p class="small" style="margin:10px 0 0">每一項 AI 專案上線前，都必須先標明對應的損益出口。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 6. TECHNOLOGY ===================== -->
+<section class="slide" data-title="01 技術選型｜從 POC 到規模化">
+  <div class="kick rv">01 · Technology</div>
+  <h2 class="rv gt">從單點 POC 走向可複製的規模化部署</h2>
+  <p class="lead rv">技術選型的評估標準，從「誰的模型最強」改成<b>「好上手、好擴散、有路線圖」</b>，才能把 TCO 攤薄到全公司。</p>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:34px">
+    <div class="card arch rv" style="padding-top:44px;border-radius:200px 200px 8px 8px">
+      <div class="num gt" style="font-size:40px;text-align:center">I</div>
+      <h4 class="gt" style="text-align:center">好上手</h4>
+      <ul>
+        <li>選員工已在用的辦公軟體與系統，不另開新介面</li>
+        <li>附工作範例與操作指引，降低學習障礙</li>
+        <li>先備好問答窗口與 AI 教練，卡關有人可問</li>
+      </ul>
+      <div class="tag" style="margin-top:14px">產線：嵌入 MES／Teams，不另開 App</div>
+    </div>
+    <div class="card arch rv" style="padding-top:44px;border-radius:200px 200px 8px 8px">
+      <div class="num gt" style="font-size:40px;text-align:center">II</div>
+      <h4 class="gt" style="text-align:center">好擴散</h4>
+      <ul>
+        <li>把提示詞、AI 流程與工具設定做成範本，跨部門直接套用</li>
+        <li>選可統一授權與權限管理的工具，新增人員不需重建</li>
+        <li>公開分享成功案例的做法與成效</li>
+      </ul>
+      <div class="tag" style="margin-top:14px">一廠驗證 → 多廠區複製</div>
+    </div>
+    <div class="card arch rv" style="padding-top:44px;border-radius:200px 200px 8px 8px">
+      <div class="num gt" style="font-size:40px;text-align:center">III</div>
+      <h4 class="gt" style="text-align:center">有路線圖</h4>
+      <ul>
+        <li>黑客松開跑前寫明成功標準、負責人、上線時間</li>
+        <li>成果發表後確認能接上既有系統與資料，不用重做</li>
+        <li>試作中設檢查點，未達標就調整或停止</li>
+      </ul>
+      <div class="tag" style="margin-top:14px">Stage-Gate：Go／Pivot／Kill</div>
+    </div>
+  </div>
+  <div class="card rv" style="margin-top:24px;display:flex;gap:26px;align-items:center;padding:18px 26px">
+    <span class="tag" style="flex:none">架構師觀點</span>
+    <span style="font-size:16px;line-height:1.7">Agentic AI 進入產線前，先建立統一的 Tool／API 閘道、最小權限的服務帳號、可回溯的呼叫日誌，並以 SBOM／AI-BOM 盤點模型與套件來源，避免每個 POC 自帶一套整合與資安債。</span>
+  </div>
+</section>
+
+<!-- ===================== 7. GOVERNANCE ===================== -->
+<section class="slide" data-title="治理｜AI 治理金字塔">
+  <div class="kick rv">Governance · Trust by Design</div>
+  <h2 class="rv gt">規模化的前提是可被信任：治理先行，不是事後補件</h2>
+  <div style="display:grid;grid-template-columns:640px 1fr;gap:54px;margin-top:30px">
+    <div class="pyr rv" style="width:640px;height:540px" data-top="0.12" data-panel="pn-gov" data-layers='[
+      {"t":"董事會問責","s":"ISO/IEC 42001 AIMS","d":"建立 AI 管理系統：AI 政策、角色與權責、風險評估、衝擊評估、持續改善。由董事會核定 AI 風險胃納，並與既有 ISO 27001 ISMS 整合稽核，降低重複的合規成本。"},
+      {"t":"風險分級","s":"EU AI Act","d":"盤點所有 AI 使用情境並分級。特別注意：若以 AI 進行員工績效評估、任務分派或招募篩選，可能落入「就業與勞工管理」高風險類別，需具備風險管理、資料治理、人為監督與紀錄保存。輸歐產品或在歐據點須依最新官方適用時程辦理。"},
+      {"t":"資料與隱私","s":"GDPR · DPIA","d":"涉及歐盟員工或客戶個資時，進行資料保護影響評估（DPIA）、確認合法基礎與資料最小化；產線影像、工號、操作紀錄皆可能屬個資。設計資料分級與跨境傳輸控制。"},
+      {"t":"資訊安全","s":"ISO/IEC 27001","d":"把 AI 工具納入 ISMS：存取控制、DLP、提示注入與資料外洩防護、供應商評估。Agentic AI 須採最小權限、人機確認（human-in-the-loop）與完整稽核軌跡。"},
+      {"t":"供應鏈與密碼韌性","s":"SBOM · PQC","d":"以 SBOM／AI-BOM 盤點軟體與模型元件，對應 EU Cyber Resilience Act 等要求；啟動密碼資產盤點，依 NIST 已發布之後量子密碼標準（FIPS 203／204／205）規劃 PQC 遷移，優先保護長效機密的設計圖與製程配方。"}
+    ]'></div>
+    <div>
+      <div class="card rv panel" id="pn-gov" style="min-height:250px"></div>
+      <div class="grid rv" style="grid-template-columns:1fr 1fr;gap:16px;margin-top:20px">
+        <div class="card" style="padding:18px"><div class="small">治理的 ROI 邏輯</div><p style="margin:6px 0 0;font-size:15.5px;line-height:1.7">一次建置、全公司共用的治理平台，是規模期（Stage 4）降低邊際 TCO 的關鍵。</p></div>
+        <div class="card" style="padding:18px"><div class="small">董事會應看的指標</div><p style="margin:6px 0 0;font-size:15.5px;line-height:1.7">風險分級完成率、高風險情境數、稽核發現事項、資安事件數。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 8. PROCESS MATRIX ===================== -->
+<section class="slide" data-title="02 流程改造｜價值 × 可行性">
+  <div class="kick rv">02 · Process Redesign</div>
+  <h2 class="rv gt">以業務價值與執行可行性，決定流程改造的優先順序</h2>
+  <div style="display:grid;grid-template-columns:760px 1fr;gap:46px;margin-top:30px">
+    <div class="rv" style="position:relative;padding:0 0 34px 40px">
+      <div style="position:absolute;left:0;top:0;bottom:34px;writing-mode:vertical-rl;text-align:center;font-size:14px;letter-spacing:.2em;color:#7A5517">業務影響　高 ↓ 低</div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px">
+        <div class="card" style="min-height:220px"><span class="tag">影響高 · 可行性低</span><h4 class="gt" style="margin-top:10px">先補條件</h4><p class="small" style="margin:0 0 6px">補齊資料與系統後再啟動</p><ul><li>AOI 影像缺陷根因預測</li><li>跨廠產能與物料動態排程</li></ul></div>
+        <div class="card" style="min-height:220px;background:rgba(110,31,47,.07);border-color:rgba(110,31,47,.45)"><span class="tag" style="color:#6E1F2F;border-color:#6E1F2F">影響高 · 可行性高</span><h4 class="gt" style="margin-top:10px">優先試行｜每季 1–2 條</h4><ul><li>客戶規格／合約差異比對與風險預警</li><li>報價、合約多元文件 → 標準化工單</li><li>手機拍攝設備面板錯誤碼即時判讀</li></ul></div>
+        <div class="card" style="min-height:170px"><span class="tag">影響低 · 可行性低</span><h4 class="gt" style="margin-top:10px">暫緩</h4><p class="small" style="margin:0">本年度不投入資源</p></div>
+        <div class="card" style="min-height:170px"><span class="tag">影響低 · 可行性高</span><h4 class="gt" style="margin-top:10px">部門自行推動</h4><p class="small" style="margin:0">以現有工具快速練兵、建立信心，不列專案。例：會議紀錄、交接摘要、SOP 問答。</p></div>
+      </div>
+      <div style="text-align:center;font-size:14px;letter-spacing:.2em;color:#7A5517;margin-top:12px">執行可行性　低 → 高</div>
+    </div>
+    <div>
+      <div class="card rv">
+        <h4 class="gt" style="font-size:20px">六大 AI 效益（評分維度）</h4>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px 16px;font-size:15.5px;margin-top:8px">
+          <div>Revenue Growth 增加營收</div><div>Cost Reduction 降低成本</div>
+          <div>Productivity 提效賦能</div><div>Risk Mitigation 降低風險</div>
+          <div>Product Innovation 產品創新</div><div>Management 管理效率</div>
+        </div>
+      </div>
+      <div class="card rv" style="margin-top:18px">
+        <h4 class="gt" style="font-size:20px">已驗證的三個工作坊範式</h4>
+        <ul>
+          <li><b>法務</b>：收斂合規需求，建立內外部規格比對，產出合約差異分析與風險預警</li>
+          <li><b>業務</b>：串聯業務與業助，把報價／審查／合約轉成標準化工委單</li>
+          <li><b>維保</b>：現場拍攝主控板 LCD，快速辨識 16 進位數值</li>
+        </ul>
+        <p class="small" style="margin:10px 0 0">左側優先試行項目，即為上述範式移植到電子製造的情境示例。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 9. ORG DESIGN ===================== -->
+<section class="slide" data-title="03 組織設計｜重新定義人機分工">
+  <div class="kick rv">03 · Organization Design</div>
+  <h2 class="rv gt">重新定義人機分工，把省下的時間投入更高價值的工作</h2>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:34px">
+    <div class="card rv" style="padding:18px 18px 20px"><div class="num gt" style="font-size:34px">01</div><div class="kick" style="font-size:14px;margin:4px 0">Rank</div><h4 class="gt" style="font-size:19px">選定職位</h4><p class="small" style="margin:6px 0 0">哪些職位對經營影響最大，要先動？</p></div>
+    <div class="card rv" style="padding:18px 18px 20px"><div class="num gt" style="font-size:34px">02</div><div class="kick" style="font-size:14px;margin:4px 0">Extract</div><h4 class="gt" style="font-size:19px">拆解任務</h4><p class="small" style="margin:6px 0 0">這個職位的時間實際花在哪些任務？</p></div>
+    <div class="card rv" style="padding:18px 18px 20px"><div class="num gt" style="font-size:34px">03</div><div class="kick" style="font-size:14px;margin:4px 0">Split</div><h4 class="gt" style="font-size:19px">切分人機分工</h4><p class="small" style="margin:6px 0 0">哪些交給 AI、哪些留給人、哪些一起做？</p></div>
+    <div class="card rv" style="padding:18px 18px 20px"><div class="num gt" style="font-size:34px">04</div><div class="kick" style="font-size:14px;margin:4px 0">Enrich</div><h4 class="gt" style="font-size:19px">升級職位價值</h4><p class="small" style="margin:6px 0 0">省下的時間投入哪些更有價值的工作？</p></div>
+    <div class="card rv" style="padding:18px 18px 20px"><div class="num gt" style="font-size:34px">05</div><div class="kick" style="font-size:14px;margin:4px 0">Test</div><h4 class="gt" style="font-size:19px">驗證與移轉</h4><p class="small" style="margin:6px 0 0">新分工有效嗎？能複製到其他廠區或海外分公司嗎？</p></div>
+  </div>
+  <div style="display:grid;grid-template-columns:560px 1fr;gap:50px;margin-top:30px;align-items:center">
+    <div class="pyr rv" style="width:560px;height:300px" data-top="0.2" data-panel="pn-org" data-layers='[
+      {"t":"人主導","s":"判斷 · 例外 · 關係","d":"客訴協商、品質異常的最終判定、供應商關係與跨部門決策。AI 提供依據，但責任與簽核留在人。"},
+      {"t":"人機協作","s":"AI 起草 · 人審核","d":"8D 報告初稿、規格差異分析、工單轉換。由 AI 產出、人審核修正，並保留審核紀錄（對應 EU AI Act 人為監督要求）。"},
+      {"t":"AI 主導","s":"彙整 · 比對 · 辨識","d":"文件比對、資料彙整、錯誤碼判讀、例行報表。量大、規則明確的工作交給 AI 或 Agent，並設定例外上拋門檻。"}
+    ]'></div>
+    <div class="card rv panel" id="pn-org"></div>
+  </div>
+</section>
+
+<!-- ===================== 10. CAPABILITY ===================== -->
+<section class="slide" data-title="04 能力發展｜意願 · 時間 · 能力">
+  <div class="kick rv">04 · Capability Building</div>
+  <h2 class="rv gt">同步建立誘因與能力，才能推動組織全面採用</h2>
+  <p class="lead rv">全面採用是金字塔的頂端；底層的<b>意願</b>與<b>時間</b>沒鋪好，再多課程也無法轉成產值。</p>
+  <div style="display:grid;grid-template-columns:620px 1fr;gap:56px;margin-top:28px">
+    <div class="pyr rv" style="width:620px;height:480px" data-top="0.12" data-panel="pn-cap" data-layers='[
+      {"t":"全面採用","s":"Adoption at Scale","d":"當意願、時間、能力三者到位，AI 才會從個人工具變成組織能力，並沉澱為可複製的範本與內部講師體系。"},
+      {"t":"有能力","s":"依職務分級訓練","d":"<ul><li>主管學流程設計與人機分工，員工學實作</li><li>實體課程搭配 AI 教練陪跑</li><li>內部定期分享做法，培養內部講師</li></ul>"},
+      {"t":"有時間","s":"把學習排進工時","d":"<ul><li>訓練與試作排在上班時間，由主管調整工作量</li><li>跨部門小組成員明訂投入比例，不靠加班完成</li></ul>"},
+      {"t":"有意願","s":"調整考核與獎酬","d":"<ul><li>流程改善成果列入主管與員工的考核與獎金</li><li>試行失敗不扣考績</li><li>省下的工時優先用於新任務，而非直接裁減</li></ul>"}
+    ]'></div>
+    <div>
+      <div class="card rv panel" id="pn-cap" style="min-height:220px"></div>
+      <div class="card rv" style="margin-top:20px;background:rgba(31,46,77,.05)">
+        <h4 class="gt" style="font-size:20px">給人資與董事會的提醒</h4>
+        <p style="margin:0;font-size:16px;line-height:1.75">若導入 AI 輔助的績效評估，需確保透明、可申訴且有人為覆核；這同時是 EU AI Act 高風險情境與 ISO 42001 衝擊評估的重點。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 11. VALUE FORMULA / TCO ===================== -->
+<section class="slide" data-title="05 投資報酬｜價值公式與 TCO">
+  <div class="kick rv">05 · ROI / TCO</div>
+  <h2 class="rv gt">把效率提升轉化為可衡量、可稽核的經營成果</h2>
+  <div class="card rv" style="margin-top:20px;display:flex;align-items:center;justify-content:space-between;padding:16px 36px">
+    <div><div class="small">價值公式</div><div style="font-family:'Playfair Display',serif;font-size:30px" class="gt">Value = Volume × Improvement × Economic Value</div></div>
+    <div style="display:flex;align-items:center;gap:18px;font-size:18px">
+      <div style="text-align:center"><div class="num gt" style="font-size:34px" data-count="500">0</div><div class="small">件／月</div></div><span>×</span>
+      <div style="text-align:center"><div class="num gt" style="font-size:34px" data-count="8.5" data-dec="1">0</div><div class="small">分鐘／件</div></div><span>×</span>
+      <div style="text-align:center"><div class="num gt" style="font-size:34px" data-count="12">0</div><div class="small">個月</div></div><span>=</span>
+      <div style="text-align:center"><div class="num gt" style="font-size:44px" data-count="850">0</div><div class="small">小時／年 可釋放容量</div></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 520px;gap:40px;margin-top:18px">
+    <div class="card rv">
+      <h4 class="gt" style="font-size:20px">敏感度：單一流程年化價值（萬元）</h4>
+      <svg width="620" height="250" viewBox="0 0 560 220" role="img" aria-label="案件量與年化價值的折線圖">
+        <defs><linearGradient id="lg1" x1="0" x2="1"><stop offset="0" stop-color="#A9864A"/><stop offset="1" stop-color="#6E1F2F"/></linearGradient></defs>
+        <g stroke="rgba(169,134,74,.25)"><line x1="40" y1="190" x2="520" y2="190"/><line x1="40" y1="133" x2="520" y2="133"/><line x1="40" y1="76" x2="520" y2="76"/><line x1="40" y1="24" x2="520" y2="24"/></g>
+        <g font-size="11" fill="#7D6E5C"><text x="32" y="194" text-anchor="end">0</text><text x="32" y="137" text-anchor="end">18</text><text x="32" y="80" text-anchor="end">37</text><text x="32" y="24" text-anchor="end">55</text>
+          <text x="40" y="210">100</text><text x="244" y="210" text-anchor="middle">500</text><text x="500" y="210" text-anchor="end">1,000 件／月</text></g>
+        <path class="draw" pathLength="1" d="M40 174.1 L500 31.3" fill="none" stroke="url(#lg1)" stroke-width="3.5" stroke-linecap="round"/>
+        <path class="draw" pathLength="1" d="M40 182.5 L500 115.3" fill="none" stroke="#1F2E4D" stroke-width="2.5" stroke-dasharray="1" stroke-linecap="round" opacity=".7" style="transition-delay:.8s"/>
+        <circle cx="244.4" cy="110.7" r="7" fill="#6E1F2F" stroke="#FBF7EF" stroke-width="3"/>
+        <text x="262" y="134" font-size="13" fill="#6E1F2F" font-weight="700">≈ 25.7 萬／年</text>
+        <g font-size="12"><rect x="60" y="6" width="14" height="3" fill="#8C5A2B"/><text x="80" y="11" fill="#3A322B">改善 8.5 分鐘／件</text>
+          <rect x="200" y="6" width="14" height="3" fill="#1F2E4D"/><text x="220" y="11" fill="#3A322B">改善 4 分鐘／件</text></g>
+      </svg>
+      <p class="small" style="margin:4px 0 0">以人時成本 302 元／小時換算；單一流程價值有限，必須靠「可複製到多條流程」累積規模。</p>
+    </div>
+    <div class="card rv" style="padding:24px 26px">
+      <h4 class="gt" style="font-size:20px;margin-bottom:12px">TCO 冰山：董事會要看的完整成本</h4>
+      <div class="pyr" style="width:460px;height:250px" data-top="0.18" data-panel="pn-tco" data-layers='[
+        {"t":"授權費","s":"看得見的成本","d":"模型與工具授權、Token 用量。通常只占總持有成本的一小部分。"},
+        {"t":"整合與資料","s":"MES · ERP · PLM 介接","d":"API 閘道、資料清理與分級、向量知識庫維運。可重用的整合層是降低邊際成本的關鍵。"},
+        {"t":"治理與資安","s":"ISO 42001 · 27001 · PQC","d":"風險評估、稽核、DLP、SBOM 盤點與 PQC 遷移。一次建置、全公司共用。"},
+        {"t":"變革管理","s":"訓練 · 教練 · 考核調整","d":"人員時間、AI 教練陪跑、考核制度調整。最容易被低估，卻決定 ROI 能否兌現。"}
+      ]'></div>
+      <div class="panel small" id="pn-tco" style="min-height:0;margin-top:8px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 12. BENCHMARK RESULTS ===================== -->
+<section class="slide" data-title="標竿成果｜規模化落地">
+  <div class="kick rv">Result · 千人規模企業標竿</div>
+  <h2 class="rv gt">規模化落地已見成效：年創造 2,289 萬元生產力價值</h2>
+  <div style="display:grid;grid-template-columns:360px 1fr;gap:40px;margin-top:28px">
+    <div class="card rv" style="text-align:center">
+      <svg width="280" height="280" viewBox="0 0 280 280" role="img" aria-label="AI 能力覆蓋率 96.8%，產業平均 47%">
+        <defs><linearGradient id="rg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A6420"/><stop offset=".6" stop-color="#6E1F2F"/><stop offset="1" stop-color="#1F2E4D"/></linearGradient></defs>
+        <circle cx="140" cy="140" r="115" fill="none" stroke="rgba(169,134,74,.16)" stroke-width="16"/>
+        <circle class="ring" cx="140" cy="140" r="115" fill="none" stroke="url(#rg2)" stroke-width="16" stroke-linecap="round" transform="rotate(-90 140 140)" stroke-dasharray="722.6" stroke-dashoffset="722.6" data-off="23.12"/>
+        <circle cx="140" cy="140" r="88" fill="none" stroke="rgba(169,134,74,.16)" stroke-width="10"/>
+        <circle class="ring" cx="140" cy="140" r="88" fill="none" stroke="#C8A96A" stroke-width="10" stroke-linecap="round" transform="rotate(-90 140 140)" stroke-dasharray="552.9" stroke-dashoffset="552.9" data-off="293.04"/>
+        <text x="140" y="146" text-anchor="middle" font-family="Playfair Display" font-weight="700" font-size="50" fill="url(#rg2)"><tspan data-count="96.8" data-dec="1">0</tspan>%</text>
+        <text x="140" y="174" text-anchor="middle" font-size="13" fill="#5F5346">AI 能力覆蓋率</text>
+      </svg>
+      <div class="small">1,011 / 1,054 人　｜　<span style="color:#8C6A2E">內圈：產業平均 47%</span></div>
+    </div>
+    <div>
+      <div class="grid rv" style="grid-template-columns:repeat(3,1fr);gap:16px">
+        <div class="card"><div class="small">年節省工時</div><div class="num gt" style="font-size:40px"><span data-count="75800.4" data-dec="1">0</span></div><div class="small">小時｜約當 36 名全職人力</div></div>
+        <div class="card"><div class="small">年生產力價值</div><div class="num gt" style="font-size:40px"><span data-count="2289">0</span> 萬</div><div class="small">人時成本 302 元／小時</div></div>
+        <div class="card"><div class="small">訓練專案報酬率</div><div class="num gt" style="font-size:40px"><span data-count="23">0</span>%</div><div class="small">累計投入 310 萬元</div></div>
+        <div class="card"><div class="small">AI 實務案例</div><div class="num gt" style="font-size:40px"><span data-count="150">0</span>+</div><div class="small">L1 工具輔助 89｜L2 流程協作 65</div></div>
+        <div class="card"><div class="small">AI 應用規劃師證照</div><div class="num gt" style="font-size:40px"><span data-count="100">0</span> 張</div><div class="small">國家級證照</div></div>
+        <div class="card"><div class="small">內部講師／專家陪跑</div><div class="num gt" style="font-size:40px"><span data-count="6">0</span> ／ <span data-count="9">0</span></div><div class="small">位</div></div>
+      </div>
+      <div class="card rv" style="margin-top:18px;display:flex;gap:22px;align-items:center;background:rgba(110,31,47,.06)">
+        <span class="tag" style="flex:none;color:#6E1F2F;border-color:#6E1F2F">CFO 視角</span>
+        <span style="font-size:16px;line-height:1.7">2,289 萬元是<b>釋放產能的價值</b>，23% 是<b>訓練專案的財務報酬</b>，兩者口徑不同。釋放的 36 FTE 產能，必須被重新配置到接單、良率或新產品，才會進入損益與現金流。</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 13. MATURITY ROADMAP ===================== -->
+<section class="slide" data-title="成熟度｜五階段導入路徑">
+  <div class="kick rv">Roadmap · Maturity Model</div>
+  <h2 class="rv gt">工具沒有最好，只有適不適合當下的導入階段</h2>
+  <div style="display:grid;grid-template-columns:660px 1fr;gap:50px;margin-top:28px">
+    <div class="pyr rv" style="width:660px;height:540px" data-top="0.14" data-panel="pn-mat" data-layers='[
+      {"t":"05 優化期","s":"持續創造經營價值","d":"<b>關鍵問題：</b>AI 到底有沒有帶來成果？<br><b>工具：</b>ROI 分析、流程再造分析<br><b>治理重點：</b>以損益與現金流驗證成效；PQC 遷移路線與長期密碼韌性。"},
+      {"t":"04 規模期","s":"從單點走向全公司","d":"<b>關鍵問題：</b>如何安全、穩定、大量使用？<br><b>工具：</b>治理與監控平台、AIOps<br><b>治理重點：</b>ISO 42001 AIMS 與 ISO 27001 整合；模型與 Agent 監控；SBOM／AI-BOM 常態化。"},
+      {"t":"03 整合期","s":"讓 AI 進入工作流程","d":"<b>關鍵問題：</b>如何不只靠員工自己問 AI？<br><b>工具：</b>Agent、AI Workflow<br><b>治理重點：</b>Agentic AI 最小權限、human-in-the-loop、工具呼叫稽核軌跡；EU AI Act 風險分級。"},
+      {"t":"02 驗證期","s":"找到有價值的場景","d":"<b>關鍵問題：</b>哪些工作最值得導入？<br><b>工具：</b>知識庫、低程式碼工具<br><b>治理重點：</b>資料分級、GDPR DPIA、知識庫存取控制。"},
+      {"t":"01 啟動期","s":"先讓大家用起來","d":"<b>關鍵問題：</b>AI 可以幫我做什麼？<br><b>工具：</b>通用 AI、辦公協作<br><b>治理重點：</b>可接受使用政策（AUP）、DLP、核准工具清單。"}
+    ]'></div>
+    <div>
+      <div class="card rv panel" id="pn-mat" style="min-height:230px"></div>
+      <div class="card rv" style="margin-top:20px">
+        <h4 class="gt" style="font-size:20px">我們的位置與 2027 目標</h4>
+        <p style="margin:0;font-size:16px;line-height:1.75">高覆蓋率與 150+ 案例顯示啟動期、驗證期已完成，L2 流程協作案例代表正在進入<b>整合期</b>。2027 年的任務是跨入<b>規模期</b>：以 Agent 接進 MES／ERP，並以治理平台支撐多廠區複製。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 14. CLOSING ===================== -->
+<section class="slide no-foot" data-title="結語｜董事會決議事項">
+  <svg class="px" style="--d:-12;position:absolute;right:40px;top:110px" width="600" height="580" viewBox="0 0 640 620" aria-hidden="true">
+    <polygon points="320,30 390,160 250,160" fill="url(#pg1)"/>
+    <polygon points="244,172 396,172 462,296 178,296" fill="url(#pg2)"/>
+    <polygon points="172,308 468,308 534,432 106,432" fill="url(#pg3)"/>
+    <polygon points="100,444 540,444 606,568 34,568" fill="url(#pg4)"/>
+    <polygon points="320,12 630,585 10,585" fill="none" stroke="url(#goldL)" stroke-width="1.2"/>
+    <line x1="0" y1="600" x2="640" y2="600" stroke="url(#goldL)"/>
+  </svg>
+  <div class="px" style="--d:8;position:absolute;right:225px;top:330px;text-align:center">
+    <div class="avatar" style="width:210px;height:210px" title="點擊更換大頭照"><img alt="Howard Liao 大頭照" data-avatar></div>
+  </div>
+  <div style="position:relative;max-width:740px;margin-top:30px">
+    <div class="kick rv">Decisions Requested · 董事會決議事項</div>
+    <h1 class="rv gt" style="font-size:52px;line-height:1.3;margin-top:18px">從 Learning Impact<br>走向 Business Impact</h1>
+    <div class="gline rv" style="width:520px"></div>
+    <div class="rv" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="display:flex;gap:18px;align-items:flex-start;padding:16px 22px"><span class="num gt" style="font-size:30px">1</span><div><b style="font-size:18px">核准 2027 AI 轉型 OGSM</b><div class="small">每項專案綁定營收、毛利、成本或風險之一的損益指標，每季向董事會報告</div></div></div>
+      <div class="card" style="display:flex;gap:18px;align-items:flex-start;padding:16px 22px"><span class="num gt" style="font-size:30px">2</span><div><b style="font-size:18px">設立跨部門 AI 轉型辦公室</b><div class="small">CIO、CISO、法務、人資共同參與；啟動 ISO 42001 並與 ISO 27001 整合</div></div></div>
+      <div class="card" style="display:flex;gap:18px;align-items:flex-start;padding:16px 22px"><span class="num gt" style="font-size:30px">3</span><div><b style="font-size:18px">修訂考核與獎酬</b><div class="small">流程改善成果入 KPI、試行失敗不扣考績，學習排進工時</div></div></div>
+    </div>
+    <div class="rv" style="margin-top:34px;display:flex;align-items:baseline;gap:18px">
+      <span style="font-family:'Playfair Display',serif;font-size:38px" class="gt">Thank you</span>
+      <span style="font-family:'Cormorant Garamond',serif;font-size:22px;color:#7A5517;letter-spacing:.12em">Q&amp;A · Howard Liao</span>
+    </div>
+  </div>
+</section>
+
+</div></div>
+
+<nav id="dots" aria-label="頁面導覽"></nav>
+<div id="controls"><button id="prev" aria-label="上一頁">‹</button><span id="count">1 / 14</span><button id="next" aria-label="下一頁">›</button></div>
+<div id="hint">← → 換頁　F 全螢幕　G 總覽　點擊頭像可更換照片</div>
+<div id="overview" role="dialog" aria-label="投影片總覽"><h3 class="gt">投影片總覽</h3><div id="ovgrid"></div></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="box"><button class="x" aria-label="關閉">×</button><div class="kick" id="mk"></div><h4 class="gt" id="mt"></h4><div id="md"></div></div></div>
+<input type="file" id="picker" accept="image/*">
+
+<script>
+(function(){
+  const stage=document.getElementById('stage');
+  const slides=[...document.querySelectorAll('.slide')];
+  const N=slides.length; let cur=0, lock=false;
+
+  /* ---------- Avatar ---------- */
+  const MONO='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7EFE0"/><stop offset="1" stop-color="#E6D6B6"/></linearGradient><linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#7A5517"/><stop offset=".6" stop-color="#6E1F2F"/><stop offset="1" stop-color="#1F2E4D"/></linearGradient></defs><rect width="200" height="200" fill="url(#a)"/><text x="100" y="122" text-anchor="middle" font-family="Georgia,serif" font-size="68" fill="url(#b)">HL</text></svg>');
+  let stored=null; try{stored=localStorage.getItem('hl-avatar')}catch(e){}
+  function setAvatar(src){document.querySelectorAll('img[data-avatar]').forEach(i=>{i.onerror=function(){this.onerror=null;this.src=MONO};i.src=src})}
+  setAvatar(stored||'../assets/howard-liao-portrait-square.jpg');
+  const picker=document.getElementById('picker');
+  document.addEventListener('click',e=>{if(e.target.closest('.avatar')){picker.click()}});
+  picker.addEventListener('change',()=>{const f=picker.files[0];if(!f)return;const r=new FileReader();
+    r.onload=()=>{setAvatar(r.result);try{localStorage.setItem('hl-avatar',r.result)}catch(e){}};r.readAsDataURL(f)});
+
+  /* ---------- Footers ---------- */
+  slides.forEach((s,i)=>{
+    if(!s.classList.contains('no-foot')){
+      const f=document.createElement('div');f.className='foot';
+      f.innerHTML='<div class="avatar"><img alt="Howard Liao 頭像" data-avatar></div><span>Howard Liao ｜ AI-First 精銳組織</span><span class="ln"></span><span class="pg">'+String(i+1).padStart(2,'0')+'</span>';
+      s.appendChild(f);
+    }
+    s.querySelectorAll('.rv').forEach((e,k)=>e.style.setProperty('--i',k));
+  });
+  setAvatar(stored||'../assets/howard-liao-portrait-square.jpg');
+
+  /* ---------- Pyramids ---------- */
+  const dark=[74,26,38], light=[236,224,198];
+  const mix=(a,b,t)=>a.map((v,k)=>Math.round(v+(b[k]-v)*t));
+  document.querySelectorAll('.pyr').forEach(el=>{
+    const L=JSON.parse(el.dataset.layers), n=L.length, top=parseFloat(el.dataset.top||0);
+    const panel=el.dataset.panel?document.getElementById(el.dataset.panel):null;
+    const show=(i)=>{if(!panel)return;const x=L[i];
+      panel.innerHTML='<div class="pk">Layer '+(i+1)+' / '+n+'</div><h4 class="gt">'+x.t+'<span style="font-size:.62em;margin-left:10px">'+x.s+'</span></h4>'+(x.d.trim().startsWith('<')?x.d:'<p>'+x.d+'</p>');
+      el.querySelectorAll('.layer').forEach((d,k)=>d.classList.toggle('hl',k===i));};
+    L.forEach((x,i)=>{
+      const y0=top+(1-top)*i/n, y1=top+(1-top)*(i+1)/n;
+      const l0=50-y0*50, r0=50+y0*50, l1=50-y1*50, r1=50+y1*50;
+      const t=n===1?0:i/(n-1); const c1=mix(dark,light,t*.92), c2=mix(dark,light,Math.min(1,t*.92+.12));
+      const d=document.createElement('div'); const isDark=t<0.5;
+      d.className='layer '+(isDark?'dark':'lightl'); d.style.setProperty('--li',i);
+      d.style.clipPath=`polygon(${l0}% 0,${r0}% 0,${r1}% 100%,${l1}% 100%)`;
+      d.style.background=`linear-gradient(180deg,rgb(${c1}) 0%,rgb(${c2}) 100%),linear-gradient(90deg,rgba(255,255,255,.0),rgba(255,255,255,.12),rgba(255,255,255,0))`;
+      d.style.backgroundBlendMode='normal';
+      d.innerHTML='<div class="lt '+(isDark?'gt-l':'gt')+'">'+x.t+'</div><div class="ls">'+x.s+'</div>';
+      d.tabIndex=0; d.setAttribute('role','button'); d.setAttribute('aria-label',x.t+'：'+x.s);
+      d.addEventListener('mouseenter',()=>show(i)); d.addEventListener('focus',()=>show(i));
+      d.addEventListener('click',()=>openModal('Layer '+(i+1)+' · '+x.s,x.t,x.d));
+      d.addEventListener('keydown',e=>{if(e.key==='Enter'){e.stopPropagation();openModal('Layer '+(i+1)+' · '+x.s,x.t,x.d)}});
+      el.appendChild(d);
+    });
+    show(0);
+  });
+
+  /* ---------- Modal ---------- */
+  const modal=document.getElementById('modal');
+  function openModal(k,t,d){document.getElementById('mk').textContent=k;document.getElementById('mt').textContent=t;
+    document.getElementById('md').innerHTML=d.trim().startsWith('<')?d:'<p>'+d+'</p>';modal.classList.add('on')}
+  modal.addEventListener('click',e=>{if(e.target===modal||e.target.classList.contains('x'))modal.classList.remove('on')});
+
+  /* ---------- Count-up ---------- */
+  function countUp(s){s.querySelectorAll('[data-count]').forEach(e=>{
+    const to=parseFloat(e.dataset.count), dec=parseInt(e.dataset.dec||0), dur=1700, t0=performance.now();
+    const fmt=v=>v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+    e.textContent=fmt(0);
+    const step=now=>{const p=Math.min(1,(now-t0)/dur), k=1-Math.pow(1-p,3); e.textContent=fmt(to*k); if(p<1&&s.classList.contains('active'))requestAnimationFrame(step); else e.textContent=fmt(to)};
+    setTimeout(()=>requestAnimationFrame(step),350);
+  })}
+  function rings(s,on){s.querySelectorAll('.ring').forEach(r=>{r.style.strokeDashoffset=on?r.dataset.off:r.getAttribute('stroke-dasharray')})}
+
+  /* ---------- Navigation ---------- */
+  const dots=document.getElementById('dots'), bar=document.querySelector('#progress i'), count=document.getElementById('count');
+  const ov=document.getElementById('ovgrid');
+  slides.forEach((s,i)=>{
+    const b=document.createElement('button');b.title=(i+1)+'. '+s.dataset.title;b.setAttribute('aria-label',b.title);b.onclick=()=>go(i);dots.appendChild(b);
+    const o=document.createElement('button');o.innerHTML='<span class="n gt">'+String(i+1).padStart(2,'0')+'</span>'+s.dataset.title;o.onclick=()=>{toggleOv(false);go(i)};ov.appendChild(o);
+  });
+  function go(i,force){
+    if(i<0||i>=N||(i===cur&&!force))return;
+    slides.forEach((s,k)=>{s.classList.toggle('active',k===i);s.classList.toggle('before',k<i); if(k!==i)rings(s,false)});
+    cur=i; bar.style.width=((i+1)/N*100)+'%'; count.textContent=(i+1)+' / '+N;
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+    [...ov.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+    countUp(slides[i]); setTimeout(()=>rings(slides[i],true),60);
+    try{history.replaceState(null,'','#'+(i+1))}catch(e){}
+  }
+  const next=()=>go(cur+1), prev=()=>go(cur-1);
+  document.getElementById('next').onclick=next; document.getElementById('prev').onclick=prev;
+
+  const ovEl=document.getElementById('overview');
+  function toggleOv(on){ovEl.classList.toggle('on',on===undefined?!ovEl.classList.contains('on'):on)}
+  function fs(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()}catch(e){}}
+
+  document.addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    const k=e.key;
+    if(k==='Escape'){modal.classList.remove('on');toggleOv(false);return}
+    if(modal.classList.contains('on'))return;
+    if(k==='f'||k==='F'){fs();return}
+    if(k==='g'||k==='G'){toggleOv();return}
+    if(ovEl.classList.contains('on'))return;
+    if(['ArrowRight','ArrowDown','PageDown',' '].includes(k)){e.preventDefault();next()}
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){e.preventDefault();prev()}
+    else if(k==='Home')go(0); else if(k==='End')go(N-1);
+  });
+  window.addEventListener('wheel',e=>{
+    if(modal.classList.contains('on')||ovEl.classList.contains('on'))return;
+    if(lock||Math.abs(e.deltaY)<18)return; lock=true; e.deltaY>0?next():prev(); setTimeout(()=>lock=false,950);
+  },{passive:true});
+  let tx=0,ty=0;
+  window.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+  window.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<50)return; (Math.abs(dx)>Math.abs(dy)?dx:dy)<0?next():prev()},{passive:true});
+
+  /* ---------- Parallax ---------- */
+  window.addEventListener('mousemove',e=>{
+    const x=(e.clientX/innerWidth-.5)*2, y=(e.clientY/innerHeight-.5)*2;
+    document.documentElement.style.setProperty('--mx',x.toFixed(3)); document.documentElement.style.setProperty('--my',y.toFixed(3));
+  });
+
+  /* ---------- Scale ---------- */
+  function fit(){const s=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+  addEventListener('resize',fit); fit();
+
+  const h=parseInt((location.hash||'').slice(1)); go(h>=1&&h<=N?h-1:0,true);
+})();
+</script>
+</body>
+</html>
