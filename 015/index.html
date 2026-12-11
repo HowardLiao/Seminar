@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>假冒 Apple Pay 授權通知詐騙 — 分析簡報</title>
+<style>
+  :root{
+    --ink:#14213d; --ink2:#3d4a63; --muted:#7a8499; --line:#dfe3ea;
+    --bg:#f5f6f8; --card:#ffffff; --red:#d62839; --red-soft:#fdecee;
+    --amber:#e09f1f; --amber-soft:#fdf5e4; --green:#2a9d6f; --green-soft:#e6f5ee;
+    --navy:#14213d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#0c1427;overflow:hidden;
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;color:var(--ink)}
+  #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center}
+  .slide{position:absolute;inset:0;background:var(--bg);padding:56px 72px 64px;display:none;flex-direction:column;overflow:hidden}
+  .slide.active{display:flex;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .kicker{font-size:15px;letter-spacing:.18em;color:var(--red);font-weight:700;margin-bottom:10px}
+  h1{font-size:54px;line-height:1.2;font-weight:900}
+  h2{font-size:38px;font-weight:900;margin-bottom:26px;line-height:1.25}
+  h3{font-size:21px;font-weight:800;margin-bottom:10px}
+  p,li,td,th{font-size:19px;line-height:1.6}
+  .muted{color:var(--muted)}
+  .foot{position:absolute;left:72px;right:72px;bottom:22px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .grid{display:grid;gap:20px}
+  .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+  .card.red{background:var(--red-soft);border-color:#f3b8bf}
+  .card.amber{background:var(--amber-soft);border-color:#f0d9a6}
+  .card.green{background:var(--green-soft);border-color:#b5e0cb}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+  th{background:var(--navy);color:#fff;text-align:left;padding:10px 16px;font-size:17px;font-weight:700}
+  td{padding:9px 16px;border-top:1px solid var(--line);font-size:17px;vertical-align:top}
+  table.tight td{padding:6px 16px}
+  .tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:14px;font-weight:700;white-space:nowrap}
+  .tag.fake{background:var(--red);color:#fff}.tag.trick{background:var(--amber);color:#fff}
+  .callout{margin-top:auto;background:var(--navy);color:#fff;border-radius:14px;padding:18px 26px;font-size:21px;font-weight:700}
+  .callout b{color:#ffb4bc}
+  .big{font-size:64px;font-weight:900;line-height:1}
+  .num{font-size:15px;font-weight:800;color:var(--red);margin-bottom:6px}
+  /* cover */
+  .cover{background:radial-gradient(circle at 85% 20%,#2a3a66 0,#14213d 55%);color:#fff;justify-content:center}
+  .cover h1{color:#fff;font-size:60px}
+  .cover .kicker{color:#ff8a96}
+  .cover .meta{margin-top:40px;display:flex;gap:36px;font-size:17px;color:#b9c2d6}
+  .cover .meta b{display:block;color:#fff;font-size:19px;margin-top:4px}
+  .badge{align-self:flex-start;display:inline-block;background:var(--red);color:#fff;font-weight:800;padding:6px 16px;border-radius:8px;font-size:18px;margin-bottom:26px}
+  /* phone message */
+  .msg{background:#e9ebef;border-radius:22px;padding:22px 26px;font-size:16.5px;line-height:1.65;color:#222;border:1px solid #d4d8df;position:relative}
+  .msg .hl{background:#ffd6db;border-bottom:2px solid var(--red);padding:0 2px}
+  .msg .hy{background:#ffeec2;padding:0 2px}
+  .stamp{position:absolute;right:22px;top:18px;border:4px solid var(--red);color:var(--red);font-weight:900;font-size:30px;padding:2px 14px;transform:rotate(10deg);border-radius:8px;opacity:.9;background:rgba(255,255,255,.6)}
+  /* flow */
+  .flow{display:flex;align-items:stretch;gap:10px}
+  .flow .step{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .flow .arrow{display:flex;align-items:center;color:var(--red);font-size:28px;font-weight:900}
+  .flow .step.danger{background:var(--red);color:#fff;border-color:var(--red)}
+  .vflow{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+  .vflow .s{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 12px;position:relative}
+  .vflow .s .n{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;margin-bottom:10px}
+  .vflow .s p{font-size:16.5px;line-height:1.5}
+  .quote{border-left:6px solid var(--red);padding:6px 0 6px 20px;font-size:20px;line-height:1.6;font-weight:600}
+  .src{font-size:14px;color:var(--muted);margin-top:8px}
+  ul.clean{list-style:none}
+  ul.clean li{padding-left:26px;position:relative;margin-bottom:6px}
+  ul.clean li::before{content:"✕";position:absolute;left:0;color:var(--red);font-weight:900}
+  /* end */
+  .end{background:var(--navy);color:#fff;justify-content:center;align-items:center;text-align:center}
+  .end .q{font-size:34px;line-height:1.7;font-weight:700;max-width:980px}
+  .end .q em{font-style:normal;color:#ff8a96;font-size:46px;display:block;margin:18px 0}
+  /* nav */
+  #nav{position:fixed;bottom:14px;right:18px;display:flex;gap:8px;align-items:center;z-index:9;font-size:14px;color:#7a8499}
+  #nav button,#nav a{background:rgba(20,33,61,.55);border:0;color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+  #nav button:hover,#nav a:hover{background:rgba(255,255,255,.25)}
+  #bar{position:fixed;left:0;top:0;height:4px;background:var(--red);transition:width .3s;z-index:9}
+  @media print{
+    html,body{overflow:visible;background:#fff}
+    #nav,#bar{display:none}
+    #stage{position:static;transform:none!important;width:1280px;height:auto}
+    .slide{display:flex!important;position:relative;height:720px;page-break-after:always;animation:none}
+    @page{size:1280px 720px;margin:0}
+  }
+
+  /* ===== 漸層字 · 光影 · 流動感 ===== */
+  @keyframes flow{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+  @keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.12)}}
+  @keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(214,40,57,.55)}50%{box-shadow:0 0 0 14px rgba(214,40,57,0)}}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @keyframes stampIn{0%{opacity:0;transform:rotate(-20deg) scale(2.4)}70%{opacity:1;transform:rotate(12deg) scale(.92)}100%{transform:rotate(10deg) scale(1)}}
+  h1,h2,.big,.end .q em{
+    background:linear-gradient(90deg,#14213d,#d62839 30%,#ff7a59 50%,#d62839 70%,#14213d);
+    background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent!important;
+    animation:flow 6s linear infinite;
+    filter:drop-shadow(0 3px 6px rgba(214,40,57,.22)) drop-shadow(0 1px 0 rgba(255,255,255,.6));
+  }
+  .cover h1,.end .q em{
+    background-image:linear-gradient(90deg,#ffffff,#ffb4bc 25%,#ff5d73 45%,#ffd28a 60%,#ffffff 80%,#ffb4bc);
+    filter:drop-shadow(0 0 18px rgba(255,93,115,.55)) drop-shadow(0 4px 10px rgba(0,0,0,.45));
+  }
+  .big.g-red{background-image:linear-gradient(90deg,#9b1020,#ff4d5e,#ff9a62,#ff4d5e,#9b1020)}
+  .big.g-green{background-image:linear-gradient(90deg,#0f5a3f,#1f9e6c,#4cc895,#1f9e6c,#0f5a3f);filter:drop-shadow(0 3px 6px rgba(42,157,111,.3))}
+  .kicker{background:linear-gradient(90deg,#d62839,#ff8a5b,#d62839);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 4s linear infinite}
+  .num{text-shadow:0 0 12px rgba(214,40,57,.25)}
+  .callout{background:linear-gradient(110deg,#14213d,#2a3a66,#5a1a2a,#14213d);background-size:300% 100%;animation:flow 10s linear infinite;box-shadow:0 10px 30px rgba(20,33,61,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+  .callout b{text-shadow:0 0 14px rgba(255,138,150,.8)}
+  .emo{font-size:40px;line-height:1;display:inline-block;animation:floaty 3s ease-in-out infinite;filter:drop-shadow(0 6px 6px rgba(0,0,0,.15))}
+  .grid>.card:nth-child(2n) .emo{animation-delay:-1.5s}
+  /* 流動背景光暈 */
+  .slide::before,.slide::after{content:"";position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:0;animation:drift 14s ease-in-out infinite}
+  .slide::before{width:420px;height:420px;right:-120px;top:-140px;background:rgba(214,40,57,.13)}
+  .slide::after{width:380px;height:380px;left:-140px;bottom:-160px;background:rgba(58,90,180,.13);animation-delay:-7s}
+  .cover::before,.end::before{background:rgba(255,77,94,.35)}
+  .cover::after,.end::after{background:rgba(90,130,255,.3)}
+  .slide>*{position:relative;z-index:1}
+  .slide>.foot{position:absolute}
+  /* 進場逐一浮現 */
+  .slide.active .rv{opacity:0;animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
+  .slide.active .stamp{animation:stampIn .6s .9s cubic-bezier(.3,1.4,.5,1) both}
+  .badge{animation:pulse 2s infinite}
+  /* 互動：卡片 3D 傾斜 + 跟隨游標的光 */
+  .card,.flow .step,.vflow .s{transition:transform .25s ease,box-shadow .25s ease;transform-style:preserve-3d;will-change:transform;position:relative;overflow:hidden;cursor:default}
+  .card::after,.flow .step::after,.vflow .s::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;
+    background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.75),transparent 60%);mix-blend-mode:soft-light}
+  .card:hover::after,.flow .step:hover::after,.vflow .s:hover::after{opacity:1}
+  .card:hover,.flow .step:hover,.vflow .s:hover{box-shadow:0 18px 40px rgba(20,33,61,.18),0 0 0 1px rgba(214,40,57,.25)}
+  .flow .step.danger{background:linear-gradient(135deg,#d62839,#ff6b4a);box-shadow:0 10px 30px rgba(214,40,57,.45)}
+  .flow .arrow{animation:floaty 1.6s ease-in-out infinite}
+  tr{transition:background .2s,transform .2s}
+  tbody tr:not(:first-child):hover,table tr:not(:first-child):hover{background:#fff4f5;transform:translateX(6px)}
+  table tr.picked{background:linear-gradient(90deg,#ffe1e5,#fff)!important;box-shadow:inset 5px 0 0 var(--red)}
+  th{background:linear-gradient(90deg,#14213d,#2a3a66)}
+  .tag{transition:transform .2s}.tag:hover{transform:scale(1.15)}
+  .vflow .s .n{background:linear-gradient(135deg,#14213d,#3d5a9e);box-shadow:0 4px 12px rgba(20,33,61,.35)}
+  .vflow .s.lit{background:linear-gradient(135deg,#fff,#ffe9ec);border-color:#f3b8bf}
+  .vflow .s.lit .n{background:linear-gradient(135deg,#d62839,#ff7a59);box-shadow:0 0 16px rgba(214,40,57,.6)}
+  .msg .hl{transition:background .3s,box-shadow .3s}
+  .msg:hover .hl{background:#ff9fab;box-shadow:0 0 12px rgba(214,40,57,.5)}
+  #bar{background:linear-gradient(90deg,#d62839,#ff7a59,#ffd28a);box-shadow:0 0 12px rgba(255,122,89,.8)}
+  #spot{position:fixed;inset:0;pointer-events:none;z-index:8;background:radial-gradient(500px circle at var(--x,50%) var(--y,50%),rgba(255,138,150,.08),transparent 60%)}
+  #dots{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:7px;z-index:9}
+  #dots i{width:8px;height:8px;border-radius:99px;background:rgba(122,132,153,.45);cursor:pointer;transition:all .3s}
+  #dots i.on{width:26px;background:linear-gradient(90deg,#d62839,#ff7a59);box-shadow:0 0 10px rgba(214,40,57,.6)}
+  .slide.out-l{display:flex;animation:outL .45s ease forwards}.slide.out-r{display:flex;animation:outR .45s ease forwards}
+  @keyframes outL{to{opacity:0;transform:translateX(-60px) scale(.97);filter:blur(4px)}}
+  @keyframes outR{to{opacity:0;transform:translateX(60px) scale(.97);filter:blur(4px)}}
+  .slide.active{animation:none}
+
+  @keyframes riseT{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  .slide.active h1.rv,.slide.active h2.rv{animation:riseT .7s cubic-bezier(.2,.8,.2,1) forwards,flow 6s linear infinite;animation-delay:var(--d,0s),0s}
+  .slide.active .kicker.rv{animation:riseT .6s ease forwards,flow 4s linear infinite;animation-delay:var(--d,0s),0s}
+  .slide.active .callout.rv{animation:riseT .7s ease forwards,flow 10s linear infinite;animation-delay:var(--d,0s),0s}
+  .slide.active .badge.rv{animation:riseT .6s ease forwards,pulse 2s infinite;animation-delay:var(--d,0s),1s}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+  @media print{.slide::before,.slide::after,#spot,#dots{display:none}.slide .rv{opacity:1!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div><div id="spot"></div><div id="dots"></div>
+<div id="stage">
+
+<!-- 1 封面 -->
+<section class="slide cover">
+  <div class="badge">⚠ 風險等級：高</div>
+  <div class="kicker">詐騙案例分析 · SW-2026-002</div>
+  <h1>假冒 Apple Pay 授權通知詐騙<br>詳細分析報告</h1>
+  <div class="meta">
+    <div>分析日期<b>2026/11/25</b></div>
+    <div>分析單位<b>作業管理股</b></div>
+  </div>
+</section>
+
+<!-- 2 目錄 -->
+<section class="slide">
+  <div class="kicker">AGENDA</div>
+  <h2>目錄</h2>
+  <div class="grid g3" style="gap:16px">
+    <div class="card"><div class="num">01</div><h3>案件概述</h3></div>
+    <div class="card"><div class="num">02</div><h3>訊息全文與九個破綻</h3></div>
+    <div class="card"><div class="num">03</div><h3>詐騙手法分析（三層）</h3></div>
+    <div class="card red"><div class="num">04</div><h3>★ 權威佐證</h3></div>
+    <div class="card"><div class="num">05</div><h3>被害人心理機制</h3></div>
+    <div class="card"><div class="num">06</div><h3>金流與技術分析</h3></div>
+    <div class="card"><div class="num">07</div><h3>法律責任</h3></div>
+    <div class="card"><div class="num">08</div><h3>防制建議（三層）</h3></div>
+    <div class="card"><div class="num">09</div><h3>附錄：檢核表與通報流程</h3></div>
+  </div>
+  <div class="foot"><span>假冒 Apple Pay 授權通知詐騙分析</span><span class="pg"></span></div>
+</section>
+
+<!-- 3 案件概述 -->
+<section class="slide">
+  <div class="kicker">01 · 案件概述</div>
+  <h2>基本資料</h2>
+  <div class="grid g2" style="grid-template-columns:1.25fr 1fr;align-items:start">
+    <table>
+      <tr><th style="width:34%">項目</th><th>內容</th></tr>
+      <tr><td>詐騙類型</td><td>假冒品牌客服（Apple Pay）</td></tr>
+      <tr><td>冒充對象</td><td>Apple Inc.</td></tr>
+      <tr><td>媒介</td><td>簡訊／即時訊息（轉傳）</td></tr>
+      <tr><td>誘餌</td><td>假造「盜刷 42,060 元」交易</td></tr>
+      <tr><td>誘導管道</td><td>LINE 假客服</td></tr>
+      <tr><td>詐騙目的</td><td>騙取信用卡資料、OTP、網銀帳密</td></tr>
+      <tr><td>風險等級</td><td><span class="tag fake">高</span>　已認證之詐騙手法</td></tr>
+    </table>
+    <div class="card red" style="padding:30px">
+      <div class="num">一句話定性</div>
+      <p style="font-size:26px;line-height:1.55;font-weight:800">這是「假冒 Apple 客服」的釣魚詐騙。</p>
+      <p style="font-size:22px;margin-top:14px">不是 Apple 發的通知，<br>也<b style="color:var(--red)">不是</b>真的盜刷。</p>
+    </div>
+  </div>
+  <div class="foot"><span>假冒 Apple Pay 授權通知詐騙分析</span><span class="pg"></span></div>
+</section>
+
+<!-- 4 原始訊息 -->
+<section class="slide">
+  <div class="kicker">02 · 訊息全文</div>
+  <h2>原始訊息（去識別保留特徵）</h2>
+  <div class="grid g2" style="grid-template-columns:1.35fr 1fr;align-items:start">
+    <div class="msg">
+      <div class="stamp">詐騙</div>
+      <b>【Apple pay 授權通知】</b><br>
+      IP 位址：<span class="hl">210.146.1.1</span><br>
+      您的 Apple ID 於 2026/11/25 在 <span class="hl">AppleAiD</span><br>
+      <span class="hy">Shinjuku (iPad Repair)</span> 嘗試透過 Apple pay（感應式支付）<br>
+      支付金額：<span class="hy">JPY 200,000（NT$42,060）</span><br>
+      支付狀態：交易待處理（款項確認中）<br>
+      系統已收到您的交易授權，目前正在與銀行端進行款項確認！<br>
+      <span class="hy">系統將依綁定「信用卡／簽帳金融卡」自動重新嘗試扣款。</span><br>
+      若確認非本人授權，您的帳號密碼與信用卡或金融卡資料疑似外洩並遭到盜刷。<br>
+      <span class="hy">請立即聯絡 Apple 支援。</span><br>
+      客服 LINE 連結：<span class="hl">lin.ee/5CK8SxD</span><br>
+      Apple 支援客服 LINE ID：<span class="hl">@529npjtf</span><br>
+      <span class="hy">此致 Apple 支援</span>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:14px"><p><span style="background:#ffd6db;border-bottom:2px solid var(--red);padding:0 4px">紅底</span>　造假內容／決定性破綻</p></div>
+      <div class="card" style="margin-bottom:14px"><p><span style="background:#ffeec2;padding:0 4px">黃底</span>　心理操作話術</p></div>
+      <div class="card amber"><p style="font-size:17px">⚠ 請勿點擊訊息中的連結或加入 LINE 帳號。本簡報中的網址與 ID 僅作辨識用，未設超連結。</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>假冒 Apple Pay 授權通知詐騙分析</span><span class="pg"></span></div>
+</section>
+
+<!-- 5 九個破綻 -->
+<section class="slide">
+  <div class="kicker">02 · 逐項拆解</div>
+  <h2 style="margin-bottom:18px">九個破綻</h2>
+  <table class="tight">
+    <tr><th style="width:5%">#</th><th style="width:28%">原文</th><th>破綻</th><th style="width:16%">判定</th></tr>
+    <tr><td>1</td><td>「AppleAiD」</td><td>拼字錯誤，正確為 Apple ID</td><td><span class="tag fake">假</span></td></tr>
+    <tr style="background:var(--red-soft)"><td><b>2</b></td><td><b>「客服 LINE ID：@529npjtf」</b></td><td><b>Apple 官方不提供 LINE 客服</b></td><td><span class="tag fake">決定性破綻</span></td></tr>
+    <tr><td>3</td><td>「lin.ee/5CK8SxD」</td><td>LINE 短網址，任何人可產生</td><td><span class="tag fake">假</span></td></tr>
+    <tr><td>4</td><td>「請立即聯絡」</td><td>製造急迫，阻斷理性思考</td><td><span class="tag trick">話術</span></td></tr>
+    <tr><td>5</td><td>「NT$42,060」</td><td>具體金額，提高真實感</td><td><span class="tag trick">話術</span></td></tr>
+    <tr><td>6</td><td>「210.146.1.1」</td><td>日本 IP，但與 Apple 無關（Apple 不會揭露用戶 IP）</td><td><span class="tag fake">假</span></td></tr>
+    <tr><td>7</td><td>「Shinjuku (iPad Repair)」</td><td>具體地點，增加可信度</td><td><span class="tag trick">話術</span></td></tr>
+    <tr><td>8</td><td>「系統將自動重新嘗試扣款」</td><td>製造恐懼（不處理會被扣）</td><td><span class="tag trick">話術</span></td></tr>
+    <tr><td>9</td><td>「此致 Apple 支援」</td><td>公文式結尾，偽裝正式</td><td><span class="tag trick">話術</span></td></tr>
+  </table>
+  <div class="callout" style="margin-top:14px;padding:12px 24px;font-size:19px">★★ 只要看到「<b>Apple 客服 LINE</b>」，就是詐騙，不必再看其他。</div>
+  <div class="foot"><span>假冒 Apple Pay 授權通知詐騙分析</span><span class="pg"></span></div>
+</section>
+
+<!-- 6 技術層 + 心理層 -->
+<section class="slide">
+  <div class="kicker">03 · 詐騙手法分析（第一、二層）</div>
+  <h2>怎麼送到你手上？怎麼讓你上鉤？</h2>
+  <div class="grid g3" style="margin-bottom:22px">
+    <div class="card"><div class="num">技術層 · 發送管道</div><p>簡訊、iMessage、LINE 群組轉傳</p></div>
+    <div class="card"><div class="num">技術層 · 偽裝</div><p>模仿 Apple 通知格式（正式、有編號、有金額）</p></div>
+    <div class="card"><div class="num">技術層 · 成本</div><p>極低（大量發送，亂槍打鳥）</p></div>
+  </div>
+  <h3>心理層：五個心理觸發點</h3>
+  <div class="grid g5" style="gap:14px">
+    <div class="card red"><div class="emo">😨</div><h3 style="margin-top:10px">恐懼</h3><p style="font-size:16px">被盜刷 4 萬，讓你急著處理、不思考</p></div>
+    <div class="card red"><div class="emo">⏱</div><h3 style="margin-top:10px">急迫</h3><p style="font-size:16px">「立即聯絡」壓縮你的反應時間</p></div>
+    <div class="card red"><div class="emo">🏢</div><h3 style="margin-top:10px">權威</h3><p style="font-size:16px">Apple 品牌降低你的警覺</p></div>
+    <div class="card red"><div class="emo">🔍</div><h3 style="margin-top:10px">細節</h3><p style="font-size:16px">IP、地點、金額提高真實感</p></div>
+    <div class="card red"><div class="emo">💸</div><h3 style="margin-top:10px">損失趨避</h3><p style="font-size:16px">不處理會被扣款，逼你行動</p></div>
+  </div>
+  <div class="callout" style="padding:12px 24px;font-size:19px">★★ 這五個觸發點是「教科書級」的組合。</div>
+  <div class="foot"><span>假冒 Apple Pay 授權通知詐騙分析</span><span class="pg"></span></div>
+</section>
+
+<!-- 7 金流層 -->
+<section class="slide">
+  <div class="kicker">03 · 詐騙手法分析（第三層）</div>
+  <h2>金流層：錢怎麼被騙走（典型四步）</h2>
+  <div class="flow" style="margin-top:10px">
+    <div class="step"><div class="num">STEP 1</div><h3>加入假 LINE 客服</h3><p style="font-size:17px">點連結或搜尋 LINE ID 加好友</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="num">STEP 2</div><h3>「幫你取消交易」</h3><p style="font-size:17px">假客服假意協助處理</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="num">STEP 3</div><h3>要求「驗證身分」</h3>
+      <p style="font-size:16.5px">・信用卡號（含背面三碼）<br>・OTP 驗證碼<br>・操作網銀／開螢幕分享</p></div>
+    <div class="arrow">→</div>
+    <div class="step danger"><div class="num" style="color:#ffd6db">STEP 4</div><h3>錢被轉走</h3><p style="font-size:17px">或信用卡被盜刷</p></div>
+  </div>
+  <div class="callout">★ 關鍵：假客服不會「幫你取消」，只會「<b>幫你被騙</b>」。</div>
+  <div class="foot"><span>假冒 Apple Pay 授權通知詐騙分析</span><span class="pg"></span></div>
+</section>
+
+<!-- 8 權威佐證 -->
+<section class="slide">
+  <div class="kicker">04 · ★★★ 權威佐證</div>
+  <h2>不是我們說的，是官方說的</h2>
+  <div class="grid g2" style="gap:18px">
+    <div class="card">
+      <div class="num">台灣事實查核中心（TFC）已認證</div>
+      <div class="quote">「Apple 官方不會提供 LINE 帳號作為聯繫方式，這是假冒 Apple 的詐騙訊息。」</div>
+      <div class="src">針對同類「Apple 禮品卡逾期扣款」簡訊的查核報告</div>
+    </div>
+    <div class="card">
+      <div class="num">Apple 官方支援頁</div>
+      <p style="font-size:17px"><b>102568</b>　辨識及防範社交工程詐騙（網路釣魚、假支援電話等）<br><b>120933</b>　不要將兌換代碼分享給陌生人</p>
+      <ul class="clean" style="margin-top:10px">
+        <li style="font-size:17px">不會主動打電話要求提供密碼</li>
+        <li style="font-size:17px">不會要求你使用禮品卡付款</li>
+        <li style="font-size:17px">不會要求你開啟螢幕分享</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="num">MyGoPen 查核（2026/11）</div>
+      <p style="font-size:17px">指出近期有人冒用「Apple 商店」名義發假簡訊，以高額扣款製造恐慌，騙取個資或金融資訊。</p>
+    </div>
+    <div class="card">
+      <div class="num">TVBS 報導（2026）</div>
+      <p style="font-size:17px">Apple Pay 詐騙 2026 年於歐美爆發並蔓延至台灣，詐團以「帳戶異常」假簡訊誘導轉帳。</p>
+    </div>
+  </div>
+  <div class="callout" style="padding:12px 24px;font-size:19px">★★ 這不是個案，是「<b>一波</b>」正在蔓延的詐騙。</div>
+  <div class="foot"><span>假冒 Apple Pay 授權通知詐騙分析</span><span class="pg"></span></div>
+</section>
+
+<!-- 9 心理機制 -->
+<section class="slide">
+  <div class="kicker">05 · 被害人心理機制</div>
+  <h2>為什麼聰明人也會被騙？</h2>
+  <div class="grid g2" style="grid-template-columns:1.3fr 1fr;align-items:start">
+    <table>
+      <tr><th style="width:30%">原因</th><th>說明</th></tr>
+      <tr><td>時間壓力</td><td>「立即聯絡」讓你沒時間查證</td></tr>
+      <tr><td>金額壓力</td><td>4 萬元不是小錢，會急著想挽回</td></tr>
+      <tr><td>品牌信任</td><td>對 Apple 的信任被挪用</td></tr>
+      <tr><td>細節真實感</td><td>IP、地點、時間都寫了，看起來很真</td></tr>
+      <tr><td>資訊落差</td><td>多數人不知道「Apple 沒有 LINE 客服」</td></tr>
+    </table>
+    <div>
+      <h3>被害人的共同特徵</h3>
+      <div class="card" style="margin-bottom:10px;padding:14px 20px"><p><b>不是「貪心」</b>：這類詐騙不用貪心，用「恐懼」</p></div>
+      <div class="card" style="margin-bottom:10px;padding:14px 20px"><p><b>學歷無關</b>：高學歷者也會中</p></div>
+      <div class="card" style="padding:14px 20px"><p><b>年齡無關</b>：手機使用者全年齡都可能</p></div>
+    </div>
+  </div>
+  <div class="callout">★★ 「假冒客服」最大特點：它不需要你<b>貪</b>，只需要你<b>怕</b>。</div>
+  <div class="foot"><span>假冒 Apple Pay 授權通知詐騙分析</span><span class="pg"></span></div>
+</section>
+
+<!-- 10 金流與技術 -->
+<section class="slide">
+  <div class="kicker">06 · 金流與技術分析</div>
+  <h2>錢的流向與技術特徵</h2>
+  <div class="grid g2" style="align-items:start">
+    <div>
+      <h3>錢的流向（三種可能）</h3>
+      <table>
+        <tr><th>方式</th><th>說明</th><th>追回</th></tr>
+        <tr><td>信用卡盜刷</td><td>取得卡號＋三碼後直接線上刷</td><td><span class="tag fake">難（跨境）</span></td></tr>
+        <tr><td>網銀轉帳</td><td>騙你操作網銀轉到人頭帳戶</td><td><span class="tag fake">難</span></td></tr>
+        <tr><td>OTP 攔截</td><td>騙你給驗證碼，完成綁定</td><td><span class="tag fake">難</span></td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>技術特徵</h3>
+      <table>
+        <tr><th style="width:36%">特徵</th><th>說明</th></tr>
+        <tr><td>lin.ee 短網址</td><td>LINE 官方短網址服務，任何人可產生</td></tr>
+        <tr><td>假 LINE 帳號</td><td>可大量申請，換名字只要 1 分鐘</td></tr>
+        <tr><td>無實際交易</td><td>Apple 系統裡根本沒這筆交易</td></tr>
+        <tr><td>IP 偽造或無關</td><td>Apple 不會在通知裡放用戶 IP</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="callout">★★ 驗證方法：自己開 Apple ID 官網或 App Store 查「<b>購買記錄</b>」——沒有的交易，就是假的。</div>
+  <div class="foot"><span>假冒 Apple Pay 授權通知詐騙分析</span><span class="pg"></span></div>
+</section>
+
+<!-- 11 法律責任 -->
+<section class="slide">
+  <div class="kicker">07 · 法律責任</div>
+  <h2>詐騙集團涉犯 · 被害人責任</h2>
+  <div class="grid g2" style="align-items:start">
+    <div>
+      <table>
+        <tr><th style="width:44%">法條</th><th>罪名</th></tr>
+        <tr><td>刑法第 339 條</td><td>詐欺取財罪</td></tr>
+        <tr><td>刑法第 339-4 條</td><td>加重詐欺罪（三人以上、冒用政府機關或公務員名義）</td></tr>
+        <tr><td>刑法第 358–363 條</td><td>妨害電腦使用罪</td></tr>
+        <tr><td>組織犯罪防制條例</td><td>參與犯罪組織</td></tr>
+        <tr><td>洗錢防制法</td><td>洗錢</td></tr>
+      </table>
+      <div class="card amber" style="margin-top:14px;padding:14px 20px">
+        <p style="font-size:17px"><b>★ 假冒 Apple 是否構成「冒用」？</b><br>339-4 第 1 項第 1 款指「冒用政府機關或公務員名義」，Apple 非政府機關，不適用；但仍適用 339 條普通詐欺、組織犯罪條例。</p>
+      </div>
+    </div>
+    <div>
+      <h3>被害人若提供資料</h3>
+      <table>
+        <tr><th style="width:38%">情況</th><th>責任</th></tr>
+        <tr><td>被騙提供 OTP</td><td><span class="tag" style="background:var(--green);color:#fff">通常無責</span><br>通常不構成幫助詐欺（無故意）</td></tr>
+        <tr><td>提供帳戶供匯款</td><td><span class="tag trick">注意</span><br>可能被列警示帳戶（需舉證被害）</td></tr>
+        <tr><td>代為轉帳</td><td><span class="tag trick">注意</span><br>可能涉洗錢（需說明）</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="foot"><span>假冒 Apple Pay 授權通知詐騙分析</span><span class="pg"></span></div>
+</section>
+
+<!-- 12 個人層面 三不二要 -->
+<section class="slide">
+  <div class="kicker">08 · 防制建議 · 個人層面</div>
+  <h2>三不二要</h2>
+  <div class="grid g5" style="gap:16px;flex:1;max-height:340px">
+    <div class="card red" style="display:flex;flex-direction:column;justify-content:center;text-align:center"><div class="big g-red">不點</div><p style="margin-top:14px">任何連結</p></div>
+    <div class="card red" style="display:flex;flex-direction:column;justify-content:center;text-align:center"><div class="big g-red">不加</div><p style="margin-top:14px">陌生 LINE</p></div>
+    <div class="card red" style="display:flex;flex-direction:column;justify-content:center;text-align:center"><div class="big g-red">不給</div><p style="margin-top:14px">卡號、OTP、<br>網銀帳密</p></div>
+    <div class="card green" style="display:flex;flex-direction:column;justify-content:center;text-align:center"><div class="big g-green">要查證</div><p style="margin-top:14px">自己開 Apple ID 官網／App 查購買記錄</p></div>
+    <div class="card green" style="display:flex;flex-direction:column;justify-content:center;text-align:center"><div class="big g-green">要通報</div><p style="margin-top:14px">打 <b>165</b><br>Apple 客服<br>0800-095-988</p></div>
+  </div>
+  <div class="foot"><span>假冒 Apple Pay 授權通知詐騙分析</span><span class="pg"></span></div>
+</section>
+
+<!-- 13 機關 + 社會 -->
+<section class="slide">
+  <div class="kicker">08 · 防制建議 · 機關與社會層面</div>
+  <h2>機關層面 · 社會層面</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>🏛 機關層面</h3>
+      <table style="border:0">
+        <tr><td>1</td><td>納入 165 防詐週報宣導（本週主題）</td></tr>
+        <tr><td>2</td><td>製作圖卡（已完成，見附件）</td></tr>
+        <tr><td>3</td><td>局內公告：提醒同仁及眷屬</td></tr>
+        <tr><td>4</td><td>納入 165 通報教育訓練</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>🌐 社會層面</h3>
+      <table style="border:0">
+        <tr><td>1</td><td>請 165 公告此假 LINE ID（@529npjtf）</td></tr>
+        <tr><td>2</td><td>請 LINE 停權該帳號</td></tr>
+        <tr><td>3</td><td>請 Apple 台灣區加強宣導（「我們沒有 LINE 客服」）</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="foot"><span>假冒 Apple Pay 授權通知詐騙分析</span><span class="pg"></span></div>
+</section>
+
+<!-- 14 五秒檢核表 -->
+<section class="slide">
+  <div class="kicker">09 · 附錄 · 給民眾</div>
+  <h2>五秒檢核表</h2>
+  <table>
+    <tr><th style="width:6%">#</th><th>檢查</th><th style="width:22%">若「是」</th></tr>
+    <tr><td>1</td><td style="font-size:21px">它叫你加 LINE？</td><td><span class="tag fake" style="font-size:16px">→ 詐騙</span></td></tr>
+    <tr><td>2</td><td style="font-size:21px">它叫你「立即」處理？</td><td><span class="tag trick" style="font-size:16px">→ 可疑</span></td></tr>
+    <tr><td>3</td><td style="font-size:21px">它給你短網址？</td><td><span class="tag trick" style="font-size:16px">→ 可疑</span></td></tr>
+    <tr><td>4</td><td style="font-size:21px">它要你的卡號／OTP？</td><td><span class="tag fake" style="font-size:16px">→ 詐騙</span></td></tr>
+    <tr><td>5</td><td style="font-size:21px">它要你開螢幕分享？</td><td><span class="tag fake" style="font-size:16px">→ 詐騙</span></td></tr>
+  </table>
+  <div class="callout">★ 五項中任一項為「是」，即為詐騙，不必再查。</div>
+  <div class="foot"><span>假冒 Apple Pay 授權通知詐騙分析</span><span class="pg"></span></div>
+</section>
+
+<!-- 15 通報流程 -->
+<section class="slide">
+  <div class="kicker">09 · 附錄</div>
+  <h2>通報流程：已點連結／已加 LINE 怎麼辦？</h2>
+  <div class="vflow" style="margin-top:6px">
+    <div class="s" style="background:var(--red-soft);border-color:#f3b8bf"><div class="n" style="background:var(--red)">1</div><p>已點連結／已加 LINE</p></div>
+    <div class="s"><div class="n">2</div><p><b>立刻</b>：關網路、不回應</p></div>
+    <div class="s"><div class="n">3</div><p>打 <b>165</b><br>（24 小時）</p></div>
+    <div class="s"><div class="n">4</div><p>打銀行客服：掛失／暫停卡片</p></div>
+    <div class="s"><div class="n">5</div><p>改密碼：Apple ID、Email、網銀</p></div>
+    <div class="s"><div class="n">6</div><p>報案：派出所（取得三聯單）</p></div>
+    <div class="s"><div class="n">7</div><p>保留證據：截圖、對話記錄</p></div>
+  </div>
+  <h3 style="margin-top:30px">相關資源</h3>
+  <table>
+    <tr><th>資源</th><th>網址／電話</th></tr>
+    <tr><td>165 全民防騙網</td><td>165.npa.gov.tw</td></tr>
+    <tr><td>165 打詐儀錶板</td><td>165dashboard.tw</td></tr>
+    <tr><td>Apple 官方支援（防詐）</td><td>support.apple.com/zh-tw/102568</td></tr>
+    <tr><td>Apple 客服（台灣）</td><td>0800-095-988</td></tr>
+    <tr><td>台灣事實查核中心</td><td>tfc-taiwan.org.tw</td></tr>
+  </table>
+  <div class="foot"><span>假冒 Apple Pay 授權通知詐騙分析</span><span class="pg"></span></div>
+</section>
+
+<!-- 16 結論 -->
+<section class="slide end">
+  <div class="kicker" style="color:#ff8a96">結論一句話</div>
+  <div class="q">
+    這則訊息偽裝得很好——有金額、有地點、有 IP、有正式結尾。<br>
+    但它漏了一件最基本的事：
+    <em>Apple 沒有 LINE 客服。</em>
+    不必研究它多像，只要問一句：<br>「Apple 為什麼要用 LINE？」答案就出來了。
+  </div>
+  <p style="margin-top:40px;font-size:15px;color:#9aa6c0">分析：作業管理股｜2026/11/25　本報告引述事實查核中心、Apple 官方支援文件及媒體報導</p>
+</section>
+
+</div>
+
+<div id="nav">
+  <a href="../" id="hub" aria-label="返回 Seminar 總覽" title="返回 Seminar 總覽">⌂</a>
+  <button id="prev" aria-label="上一頁">‹</button>
+  <span id="count"></span>
+  <button id="next" aria-label="下一頁">›</button>
+  <button id="fs" aria-label="全螢幕" title="全螢幕 (F)">⛶</button>
+</div>
+
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('.slide')];
+  const stage=document.getElementById('stage');
+  let i=0;
+    function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform='translate(-50%,-50%) scale('+s+')';}
+  function show(n,dir){
+    const prev=i; i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>{s.classList.remove('out-l','out-r');
+      if(k===i){s.classList.remove('active');void s.offsetWidth;s.classList.add('active');}
+      else if(k===prev&&prev!==i){s.classList.remove('active');s.classList.add(i>prev?'out-l':'out-r');setTimeout(()=>s.classList.remove('out-l','out-r'),450);}
+      else s.classList.remove('active');});
+    document.getElementById('count').textContent=(i+1)+' / '+slides.length;
+    document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';
+    document.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',k===i));
+    try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+  }
+  function go(n){if(n!==i)show(n);}
+
+  /* 進場標記 */
+  slides.forEach(sl=>{
+    const els=sl.querySelectorAll(':scope>.kicker,:scope>h1,:scope>h2,:scope>h3,:scope>.badge,:scope>.meta,:scope>table,:scope>.callout,:scope>.q,:scope>p,.grid>*,.flow>*,.vflow>*,table tr');
+    let k=0;els.forEach(e=>{if(e.closest('.rv')&&!e.matches('tr'))return;e.classList.add('rv');e.style.setProperty('--d',(Math.min(k++,18)*0.06)+'s');});
+  });
+  /* 頁碼圓點 */
+  const dots=document.getElementById('dots');
+  slides.forEach((_,k)=>{const d=document.createElement('i');d.title='第 '+(k+1)+' 頁';d.onclick=()=>go(k);dots.appendChild(d);});
+  /* 卡片傾斜與光點 */
+  document.querySelectorAll('.card,.flow .step,.vflow .s').forEach(c=>{
+    c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');
+      c.style.transform='perspective(800px) rotateX('+((0.5-y)*8)+'deg) rotateY('+((x-0.5)*8)+'deg) translateY(-4px)';});
+    c.addEventListener('mouseleave',()=>{c.style.transform='';});
+  });
+  /* 點表格列可標記重點 */
+  document.querySelectorAll('table tr').forEach(r=>{if(r.querySelector('td'))r.addEventListener('click',()=>r.classList.toggle('picked'));});
+  /* 通報流程：點步驟逐步點亮 */
+  document.querySelectorAll('.vflow').forEach(v=>{const ss=[...v.children];ss.forEach((s,k)=>{s.style.cursor='pointer';s.onclick=()=>ss.forEach((t,j)=>t.classList.toggle('lit',j<=k));});});
+  /* 全域游標光暈 */
+  addEventListener('mousemove',e=>{const sp=document.getElementById('spot');sp.style.setProperty('--x',e.clientX+'px');sp.style.setProperty('--y',e.clientY+'px');});
+  addEventListener('resize',fit);
+  addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1);}
+    else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1);}
+    else if(e.key==='Home')show(0);
+    else if(e.key==='End')show(slides.length-1);
+    else if(e.key==='f'||e.key==='F')toggleFS();
+  });
+  function toggleFS(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();}
+  document.getElementById('prev').onclick=()=>show(i-1);
+  document.getElementById('next').onclick=()=>show(i+1);
+  document.getElementById('fs').onclick=toggleFS;
+  let x0=null;
+  addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+  addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)show(i+(d<0?1:-1));x0=null;});
+  addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(!isNaN(n)&&n-1!==i)show(n-1);});
+  fit();
+  const h=parseInt(location.hash.slice(1));
+  show(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>
