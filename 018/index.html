@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>從注意力經濟走向任務經濟｜Meta Muse 第二成長曲線</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ========== 基礎色票（米蘭風格） ========== */
+:root{
+  --ivory:#F3EBDD; --sand:#EAE0CC; --gold:#B8913F; --gold-deep:#6E4F14;
+  --bronze:#7C3F22; --wine:#5A1A2A; --navy:#1F2F4F; --ink:#2A2420; --muted:#5E544A;
+  --line:rgba(184,145,63,.55);
+  --grad:linear-gradient(100deg,#6E4F14 0%,#7C3F22 45%,#5A1A2A 75%,#1F2F4F 100%);
+  --ease:cubic-bezier(.22,.8,.24,1);
+  --serif:"Playfair Display","Noto Serif TC","Songti TC","PMingLiU",serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--ivory);color:var(--ink);font-family:var(--sans)}
+body{line-height:1.6}
+
+/* ========== 大理石紋＋流動金色光暈背景 ========== */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(1200px 600px at 15% 10%,rgba(255,255,255,.7),transparent 60%),
+    linear-gradient(115deg,transparent 40%,rgba(184,145,63,.08) 41%,transparent 43%),
+    linear-gradient(160deg,transparent 60%,rgba(120,100,80,.07) 61%,transparent 63%),
+    linear-gradient(135deg,#F3EBDD,#EAE0CC 55%,#F1E8D8)}
+.glow{position:fixed;width:60vmax;height:60vmax;border-radius:50%;z-index:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(212,175,95,.28),transparent 65%);filter:blur(10px);
+  animation:drift 26s ease-in-out infinite alternate}
+.glow.g2{animation-duration:34s;animation-direction:alternate-reverse;background:radial-gradient(circle,rgba(124,63,34,.12),transparent 65%)}
+@keyframes drift{0%{transform:translate(-20vw,-15vh)}50%{transform:translate(40vw,20vh)}100%{transform:translate(10vw,50vh)}}
+
+/* ========== 進度條、導覽 ========== */
+.progress{position:fixed;top:0;left:0;height:3px;z-index:20;background:var(--grad);width:0;transition:width .6s var(--ease)}
+nav.dots{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:10px}
+nav.dots button{width:10px;height:10px;border:1px solid var(--gold);background:transparent;cursor:pointer;
+  clip-path:polygon(50% 0,100% 100%,0 100%);transition:all .3s}
+nav.dots button.on{background:var(--gold-deep);transform:scale(1.4)}
+.ctrl{position:fixed;right:22px;bottom:18px;z-index:20;display:flex;gap:8px;align-items:center;font-family:var(--serif);color:var(--gold-deep)}
+.ctrl button{width:40px;height:40px;border-radius:50%;border:1px solid var(--gold);background:rgba(243,235,221,.85);
+  color:var(--gold-deep);font-size:18px;cursor:pointer;transition:.3s}
+.ctrl button:hover{background:var(--gold-deep);color:var(--ivory)}
+:focus-visible{outline:2px solid var(--wine);outline-offset:3px}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:20;font-size:12px;color:var(--muted);letter-spacing:.08em}
+
+/* ========== 頁面 ========== */
+main{position:relative;z-index:1;height:100%}
+.slide{position:absolute;inset:0;padding:clamp(28px,5vh,64px) clamp(24px,6vw,96px);display:flex;flex-direction:column;justify-content:center;
+  opacity:0;visibility:hidden;transform:translateY(30px) scale(.98);transition:opacity .8s var(--ease),transform .8s var(--ease),visibility 0s .8s;overflow:auto}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.slide.prev{transform:translateY(-30px) scale(.98)}
+.inner{max-width:1240px;width:100%;margin:0 auto}
+.slide .st{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.slide.active .st{opacity:1;transform:none}
+.slide.active .st:nth-child(1){transition-delay:.1s}.slide.active .st:nth-child(2){transition-delay:.22s}
+.slide.active .st:nth-child(3){transition-delay:.34s}.slide.active .st:nth-child(4){transition-delay:.46s}
+.slide.active .st:nth-child(5){transition-delay:.58s}.slide.active .st:nth-child(6){transition-delay:.7s}
+
+/* 文字 */
+.kicker{font-family:var(--serif);letter-spacing:.32em;font-size:clamp(11px,1vw,13px);color:var(--gold-deep);text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.kicker::after{content:"";height:1px;width:60px;background:var(--line)}
+.gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-family:var(--serif);font-weight:900;font-size:clamp(34px,5vw,68px);line-height:1.18}
+h2{font-family:var(--serif);font-weight:700;font-size:clamp(24px,3vw,40px);line-height:1.3;margin:10px 0 6px}
+.lead{font-size:clamp(15px,1.35vw,19px);color:var(--muted);max-width:60ch}
+.goldline{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:18px 0}
+.small{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:11px;letter-spacing:.12em;border:1px solid var(--gold);color:var(--gold-deep);padding:2px 8px;border-radius:2px;margin-left:8px;vertical-align:middle}
+
+/* 卡片 */
+.grid{display:grid;gap:clamp(14px,1.6vw,24px)}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:rgba(255,252,246,.62);border:1px solid var(--line);padding:clamp(14px,1.6vw,24px);border-radius:2px;position:relative;
+  backdrop-filter:blur(2px);transition:transform .4s var(--ease),box-shadow .4s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px -18px rgba(90,26,42,.4)}
+.card h3{font-family:var(--serif);font-size:clamp(16px,1.4vw,20px);margin-bottom:6px;color:var(--wine)}
+.card p,.card li{font-size:clamp(13px,1.05vw,15px);color:var(--ink)}
+.card ul{padding-left:1.1em}
+.num{font-family:var(--serif);font-weight:700;font-size:clamp(30px,3.6vw,52px);line-height:1.05}
+.unit{font-size:.45em;margin-left:4px}
+.arch{border-radius:120px 120px 2px 2px}
+
+/* 金字塔 */
+.pyr{display:flex;flex-direction:column;gap:4px;width:100%}
+.lyr{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:clamp(52px,8vh,78px);
+  cursor:pointer;transition:filter .35s,transform .35s var(--ease);color:#FBF5EA;font-family:var(--serif);font-weight:700;padding:6px 18%}
+.lyr span{font-size:clamp(13px,1.2vw,17px)}
+.lyr small{display:block;font-family:var(--sans);font-weight:400;font-size:clamp(11px,.9vw,13px);opacity:.92}
+.lyr:hover{filter:brightness(1.1) saturate(1.1);transform:scale(1.02)}
+.lyr.l0{background:linear-gradient(90deg,#4A1522,#5A1A2A)}
+.lyr.l1{background:linear-gradient(90deg,#6A2A22,#7C3F22)}
+.lyr.l2{background:linear-gradient(90deg,#7E5520,#8E6526)}
+.lyr.l3{background:linear-gradient(90deg,#B08A45,#C3A160);color:#2A2420}
+.lyr.l4{background:linear-gradient(90deg,#D7C08F,#E3D1A8);color:#2A2420}
+.slide.active .lyr{animation:rise .8s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* 彈出說明 */
+.pop{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(42,36,32,.35)}
+.pop.show{display:flex}
+.pop .box{background:var(--ivory);border:1px solid var(--gold);max-width:520px;margin:20px;padding:28px 30px;position:relative;animation:rise .4s var(--ease)}
+.pop .box h3{font-family:var(--serif);font-size:22px;margin-bottom:8px}
+.pop .x{position:absolute;right:12px;top:8px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--wine)}
+
+/* 頭像 */
+.avatar-lg{width:clamp(150px,18vw,250px);aspect-ratio:1;border-radius:50%;padding:5px;background:conic-gradient(from 200deg,#6E4F14,#D9BE7E,#7C3F22,#D9BE7E,#6E4F14)}
+.avatar-lg img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#fff}
+.corner-av{position:absolute;left:clamp(16px,2vw,28px);bottom:16px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);z-index:2}
+.corner-av img{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--gold);object-fit:cover;background:#fff}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:clamp(13px,1.1vw,16px)}
+th,td{padding:9px 14px;border-bottom:1px solid var(--line);text-align:left}
+th{font-family:var(--serif);color:var(--wine);font-weight:700}
+tbody tr{transition:background .3s}tbody tr:hover{background:rgba(184,145,63,.1)}
+td:first-child{font-weight:700;color:var(--gold-deep)}
+
+/* 圖表 */
+svg .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.6s var(--ease) .4s}
+.slide.active svg .draw{stroke-dashoffset:var(--to,0)}
+.bar{height:26px;background:var(--grad);width:0;transition:width 1.4s var(--ease) .5s;border-radius:1px}
+.slide.active .bar{width:var(--w)}
+.barrow{display:grid;grid-template-columns:130px 1fr 90px;align-items:center;gap:12px;margin:10px 0;font-size:14px}
+
+/* 總覽 */
+.overview{position:fixed;inset:0;z-index:50;background:#F3EBDD;display:none;padding:40px;overflow:auto}
+.overview.show{display:block}
+.overview .ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;max-width:1200px;margin:20px auto}
+.overview button{text-align:left;aspect-ratio:16/9;border:1px solid var(--gold);background:linear-gradient(135deg,#F8F2E6,#EAE0CC);padding:14px;cursor:pointer;font-family:var(--serif);transition:.3s}
+.overview button:hover,.overview button.on{background:var(--gold-deep);color:var(--ivory)}
+.overview b{display:block;font-size:26px}
+
+/* 響應式 */
+@media (max-width:860px){
+  .g2,.g3,.g4,.split{grid-template-columns:1fr !important}
+  nav.dots{display:none}.hint{display:none}
+  .slide{justify-content:flex-start;padding-top:40px;padding-bottom:80px}
+  .lyr{padding:6px 10%}
+}
+.split{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(20px,4vw,60px);align-items:center}
+
+/* 減少動態 */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .slide{transform:none !important}
+  .glow{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="glow" aria-hidden="true"></div><div class="glow g2" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"></div>
+<nav class="dots" aria-label="頁面導覽"></nav>
+<div class="ctrl"><button id="prevB" aria-label="上一頁">‹</button><span id="pg" aria-live="polite">1 / 14</span><button id="nextB" aria-label="下一頁">›</button></div>
+<div class="hint">← → 換頁 · F 全螢幕 · G 總覽</div>
+
+<main id="deck">
+
+<!-- 1 封面 -->
+<section class="slide" data-title="封面" aria-label="封面">
+ <div class="inner split">
+  <div>
+   <div class="kicker st">Strategy Briefing · 2026.12</div>
+   <h1 class="gt st" style="margin-top:18px">從注意力經濟<br>走向任務經濟</h1>
+   <p class="lead st" style="margin-top:16px">Meta 的第二成長曲線 <b>Muse</b>，能否成立？</p>
+   <div class="goldline st" style="max-width:360px"></div>
+   <div class="st" style="display:flex;align-items:center;gap:18px">
+     <div class="avatar-lg" style="width:96px"><img src="data:image/jpeg;base64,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" alt="Howard Liao 大頭照"></div>
+     <div><div style="font-family:var(--serif);font-size:20px;font-weight:700">Howard Liao</div><div class="small">董事會策略簡報</div></div>
+   </div>
+  </div>
+  <div class="st">
+   <div class="pyr" id="coverPyr">
+    <div class="lyr l0" data-pop="任務經濟|AI Agent 理解目標、規劃、執行，以交易與成果創造價值——爭的是信任與授權。"><span>任務經濟</span></div>
+    <div class="lyr l1" data-pop="注意力經濟|社群平台以推薦與互動延長停留時間，廣告為主要營收——爭的是時間。"><span>注意力經濟</span></div>
+    <div class="lyr l2" data-pop="搜尋經濟|將使用者的搜尋意圖轉換為廣告收入。"><span>搜尋經濟</span></div>
+    <div class="lyr l3" data-pop="資訊入口|網路的起點：把資訊連結起來。"><span>資訊入口</span></div>
+   </div>
+   <p class="small" style="text-align:center;margin-top:10px">點擊每一層查看說明</p>
+  </div>
+ </div>
+</section>
+
+<!-- 2 執行摘要 -->
+<section class="slide" data-title="執行摘要" aria-label="執行摘要">
+ <div class="inner">
+  <div class="kicker st">Executive Summary</div>
+  <h2 class="gt st">Muse 已證明需求，尚未證明獲利</h2>
+  <p class="lead st">Meta 在核心事業最強時布局第二曲線——方向正確，但單位經濟與信任機制仍待驗證。</p>
+  <div class="grid g3 st" style="margin-top:26px">
+   <div class="card arch" style="padding-top:34px"><div class="num gt">01</div><h3>為何要轉</h3><p>廣告占營收約 97.6%，高度集中；AI Agent 若替消費者做選擇，曝光與點擊模式將被繞過。</p></div>
+   <div class="card arch" style="padding-top:34px"><div class="num gt">02</div><h3>成長引擎</h3><p>關鍵不在訂閱，而在 <b>Agent Commerce</b>：從流量供應商走向交易促成者，並以雙邊市場築牆。</p></div>
+   <div class="card arch" style="padding-top:34px"><div class="num gt">03</div><h3>最大挑戰</h3><p>任務越複雜、推理成本越高；廣告商與消費者之間的利益衝突，決定使用者願不願意授權。</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 3 現況 -->
+<section class="slide" data-title="現況：仍在高速成長" aria-label="現況">
+ <div class="inner">
+  <div class="kicker st">Situation · 2026 Q3</div>
+  <h2 class="gt st">不是衰退轉型，而是在巔峰時期布局</h2>
+  <div class="split st" style="margin-top:20px">
+   <div class="grid g2">
+    <div class="card"><div class="num gt"><span data-count="646">0</span><span class="unit">億美元</span></div><p>單季營收，年增 <b>26%</b></p></div>
+    <div class="card"><div class="num gt"><span data-count="36.4" data-dec="1">0</span><span class="unit">億</span></div><p>日活躍人數</p></div>
+    <div class="card"><div class="num gt">+<span data-count="14">0</span><span class="unit">%</span></div><p>平均廣告價格年增；曝光量 +10%</p></div>
+    <div class="card"><div class="num gt"><span data-count="349">0</span><span class="unit">億美元</span></div><p>單季資本支出</p></div>
+   </div>
+   <div style="text-align:center">
+    <svg viewBox="0 0 220 220" width="min(320px,70vw)" role="img" aria-label="廣告營收占比 97.6%">
+     <defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#6E4F14"/><stop offset=".5" stop-color="#7C3F22"/><stop offset="1" stop-color="#5A1A2A"/></linearGradient></defs>
+     <circle cx="110" cy="110" r="88" fill="none" stroke="#E2D5BC" stroke-width="18"/>
+     <circle class="draw" cx="110" cy="110" r="88" fill="none" stroke="url(#rg)" stroke-width="18" transform="rotate(-90 110 110)" style="--len:553;--to:13.3"/>
+     <text x="110" y="108" text-anchor="middle" font-family="Playfair Display,serif" font-size="40" font-weight="700" fill="#5A1A2A"><tspan data-count="97.6" data-dec="1">0</tspan>%</text>
+     <text x="110" y="136" text-anchor="middle" font-size="13" fill="#5E544A">廣告營收占比</text>
+    </svg>
+    <p class="small">廣告營收 630.6 億美元——集中度本身就是風險</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 3b 核心觀點 -->
+<section class="slide" data-title="核心觀點" aria-label="核心觀點">
+ <div class="inner">
+  <div class="kicker st">Core Thesis</div>
+  <h2 class="gt st">商業價值從「爭奪眼球」轉向「完成交付」</h2>
+  <p class="lead st">稀缺的不再只是使用者的時間，而是使用者的意圖與決策負擔。</p>
+  <div class="st" style="display:grid;grid-template-columns:1fr auto 1fr;gap:22px;align-items:stretch;margin-top:26px">
+   <div class="card arch" style="padding-top:40px"><div class="kicker">Attention Economy</div><h3 style="font-size:24px;margin-top:8px">注意力經濟</h3>
+    <p>把人類有限的注意力當作稀缺資源，靠<b>廣告、訂閱與參與度</b>變現。</p><div class="goldline"></div><p class="small">核心問題：如何讓使用者留下來？</p></div>
+   <svg viewBox="0 0 80 40" width="80" style="align-self:center" aria-hidden="true"><path class="draw" d="M4 20 H70" stroke="#7C3F22" stroke-width="2" style="--len:66"/><path d="M62 12 L74 20 L62 28" fill="none" stroke="#7C3F22" stroke-width="2"/></svg>
+   <div class="card arch" style="padding-top:40px;background:rgba(90,26,42,.06)"><div class="kicker">Task Economy</div><h3 style="font-size:24px;margin-top:8px">任務經濟</h3>
+    <p>AI Agent <b>直接替使用者完成任務</b>（例如購物），價值來自交付成果。</p><div class="goldline"></div><p class="small">核心問題：如何讓事情被辦完？</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 4 演進 -->
+<section class="slide" data-title="三個經濟時代" aria-label="三個經濟時代">
+ <div class="inner split">
+  <div>
+   <div class="kicker st">From Attention to Task</div>
+   <h2 class="gt st">價值正從「被看見」<br>移向「被完成」</h2>
+   <p class="lead st">三種模式不會互相取代，但價值分配會逐漸改變。</p>
+   <div class="card st" style="margin-top:20px"><h3>買一台筆電的兩種路徑</h3>
+    <p><b>過去：</b>搜尋 → 看社群開箱 → 比價網站 → 電商下單（4+ 個平台）</p>
+    <p style="margin-top:6px"><b>未來：</b>一句指令——「預算 4 萬、寫程式用、保固 2 年以上」，交給 Agent 完成。</p></div>
+  </div>
+  <div class="st">
+   <div class="pyr">
+    <div class="lyr l0" data-pop="任務經濟（形成中）|AI Agent 理解目標、規劃、調度資源並執行，以服務、交易與成果創造價值。"><span>任務經濟<small>完成目標 · 成果收費</small></span></div>
+    <div class="lyr l1" data-pop="注意力經濟|Facebook、Instagram、TikTok 透過推薦演算法與互動延長停留時間。"><span>注意力經濟<small>推薦內容 · 停留時間</small></span></div>
+    <div class="lyr l3" data-pop="搜尋經濟|Google 把搜尋意圖轉換為廣告收入。"><span>搜尋經濟<small>搜尋意圖 · 關鍵字廣告</small></span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 4b 注意力的代價 -->
+<section class="slide" data-title="注意力經濟的代價" aria-label="注意力經濟的代價">
+ <div class="inner split">
+  <div>
+   <div class="kicker st">The Cost of Attention</div>
+   <h2 class="gt st">資訊越豐富，注意力越貧乏</h2>
+   <div class="grid st" style="margin-top:16px;gap:14px">
+    <div class="card"><h3>理論根源：Herbert Simon</h3><p>資訊豐富會消耗接收者的注意力；系統設計必須考慮<b>誰、在何時、需要收到什麼</b>。</p></div>
+    <div class="card"><h3>平台手段</h3><p>通知、無盡內容流、個人化推薦留住注意力，代價是更多干擾與決策疲勞。</p></div>
+    <div class="card"><h3>企業內部同樣適用</h3><p>工具、會議與緊急請求都在爭奪注意力——員工可以很忙，卻失去好好思考的條件。</p></div>
+   </div>
+  </div>
+  <div class="st">
+   <div class="pyr">
+    <div class="lyr l0" data-pop="決策疲勞|選擇過多、干擾過多，判斷品質下降。"><span>決策疲勞</span></div>
+    <div class="lyr l1" data-pop="干擾與分心|注意力被切碎，深度工作難以發生。"><span>干擾與分心</span></div>
+    <div class="lyr l2" data-pop="平台爭奪|通知、無盡內容流、個人化推薦。"><span>通知 · 內容流 · 推薦</span></div>
+    <div class="lyr l3" data-pop="資訊過剩|資訊供給遠大於人能處理的注意力。"><span>資訊過剩</span></div>
+   </div>
+   <p class="small" style="text-align:center;margin-top:10px">任務經濟的機會：把決策負擔交給 Agent</p>
+  </div>
+ </div>
+</section>
+
+<!-- 5 比較 -->
+<section class="slide" data-title="注意力 vs 任務" aria-label="注意力經濟與任務經濟比較">
+ <div class="inner">
+  <div class="kicker st">Business Model Shift</div>
+  <h2 class="gt st">競爭壁壘從「內容生態」換成「信任與授權」</h2>
+  <div class="card st" style="margin-top:22px;padding:8px 18px">
+   <table>
+    <thead><tr><th>構面</th><th>注意力經濟</th><th>任務經濟</th></tr></thead>
+    <tbody>
+     <tr><td>稀缺資源 *</td><td>使用者的時間與注意力</td><td>使用者的意圖與決策負擔</td></tr>
+     <tr><td>顧客價值</td><td>資訊與娛樂</td><td>完成特定目標</td></tr>
+     <tr><td>設計目標 *</td><td>留住使用者、增加停留時間</td><td>讓使用者更快離開——因為事情已辦完</td></tr>
+     <tr><td>核心能力</td><td>內容推薦</td><td>規劃、推理與執行</td></tr>
+     <tr><td>變現邏輯</td><td>廣告、停留時間、訂閱</td><td>任務完成、交易抽成、服務費</td></tr>
+     <tr><td>核心指標 *</td><td>DAU、停留時間、CTR</td><td>任務完成率、轉換率、每任務價值</td></tr>
+     <tr><td>競爭壁壘</td><td>社群與內容生態系</td><td><b>信任、個人脈絡與服務整合</b></td></tr>
+     <tr><td>主要風險 *</td><td>分心、成癮、決策疲勞</td><td>授權範圍、錯誤代辦、責任歸屬</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <p class="small st" style="margin-top:8px">* 標示列為延伸整理</p>
+ </div>
+</section>
+
+<!-- 6 Muse 早期成績 -->
+<section class="slide" data-title="Muse 早期成績" aria-label="Muse 早期成績">
+ <div class="inner split">
+  <div>
+   <div class="kicker st">Early Traction · 6 Weeks</div>
+   <h2 class="gt st">購物，是使用者最常交辦的任務</h2>
+   <p class="lead st">推出約一個半月，美國與加拿大已有逾千萬人建立個人 Agent。</p>
+   <div class="grid g2 st" style="margin-top:20px">
+    <div class="card"><div class="num gt"><span data-count="1000">0</span><span class="unit">萬+</span></div><p>建立個人 Agent 的使用者</p></div>
+    <div class="card"><div class="num gt">$<span data-count="200">0</span><span class="unit">+</span></div><p>購物任務平均購買金額</p></div>
+   </div>
+  </div>
+  <div class="card st">
+   <h3>使用者參與結構</h3>
+   <div class="barrow"><span>建立 Agent</span><div class="bar" style="--w:100%"></div><b>100%</b></div>
+   <div class="barrow"><span>每日使用</span><div class="bar" style="--w:25%"></div><b>≈ 25%</b></div>
+   <div class="barrow"><span>參與購物</span><div class="bar" style="--w:27%"></div><b>&gt; 25%</b></div>
+   <p class="small" style="margin-top:10px">提醒：交易金額 ≠ 平台營收；使用者規模 ≠ 獲利。Muse 仍在驗證期。</p>
+  </div>
+ </div>
+</section>
+
+<!-- 7 營收來源金字塔 -->
+<section class="slide" data-title="四種營收來源" aria-label="四種營收來源">
+ <div class="inner split">
+  <div class="st">
+   <div class="pyr">
+    <div class="lyr l0" data-pop="Agent Commerce|購物與旅遊預訂等交易服務，向企業收取交易相關費用。戰略意義最大：Meta 由流量供應商轉為交易促成者。"><span>Agent Commerce<small>交易促成 · 戰略核心</small></span></div>
+    <div class="lyr l1" data-pop="Business Agent|協助中小企業處理客服、銷售與營運，並串接 Meta 廣告服務。"><span>Business Agent<small>中小企業客服與銷售</small></span></div>
+    <div class="lyr l2" data-pop="Enterprise AI|模型 API、Muse Code 與企業級服務。"><span>Enterprise AI<small>API · Muse Code</small></span></div>
+    <div class="lyr l3" data-pop="個人訂閱|更先進的模型、更高額度與任務執行能力。"><span>個人訂閱<small>進階模型與額度</small></span></div>
+   </div>
+  </div>
+  <div>
+   <div class="kicker st">Revenue Engines</div>
+   <h2 class="gt st">真正的引擎是交易，不是訂閱</h2>
+   <p class="lead st">越往塔頂，越接近 Meta 的新定位：<b>從賣曝光，到促成成交</b>。</p>
+   <div class="card st" style="margin-top:18px"><h3>董事會該追問</h3>
+    <ul><li>每筆交易的 take rate 是多少？</li><li>交易收入能否覆蓋推理成本？</li><li>Business Agent 會不會反向強化廣告支出？</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- 8 雙邊市場 -->
+<section class="slide" data-title="競爭與雙邊市場" aria-label="競爭與雙邊市場">
+ <div class="inner">
+  <div class="kicker st">Competitive Moat</div>
+  <h2 class="gt st">Meta 的差異：同時握有消費者與商家兩端</h2>
+  <div class="grid g4 st" style="margin-top:20px">
+   <div class="card"><h3>OpenAI</h3><p>由 ChatGPT 延伸至個人任務</p></div>
+   <div class="card"><h3>Google</h3><p>整合搜尋、Gmail、Maps</p></div>
+   <div class="card"><h3>Microsoft</h3><p>掌握企業辦公軟體入口</p></div>
+   <div class="card"><h3>Anthropic</h3><p>強於程式開發與專業知識工作</p></div>
+  </div>
+  <div class="card st" style="margin-top:18px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center">
+   <svg viewBox="0 0 200 90" width="200" aria-hidden="true">
+    <circle cx="40" cy="45" r="30" fill="none" stroke="#7C3F22" stroke-width="1.5"/><text x="40" y="49" text-anchor="middle" font-size="11" fill="#5A1A2A">消費者</text>
+    <circle cx="160" cy="45" r="30" fill="none" stroke="#7C3F22" stroke-width="1.5"/><text x="160" y="49" text-anchor="middle" font-size="11" fill="#5A1A2A">商家</text>
+    <path class="draw" d="M70 38 L130 38" stroke="#B8913F" stroke-width="2" style="--len:60"/><path class="draw" d="M130 52 L70 52" stroke="#B8913F" stroke-width="2" style="--len:60"/>
+   </svg>
+   <div><h3>Personal Agent Protocol（2026.10）</h3><p>與 Sierra、Walmart、Shopify、Stripe 共同制定個人 Agent 與企業 Agent 的互動標準。若雙邊網路效應成立，Meta 可能建立社群之外的新平台——但協定開放，<b>產業標準不等於市場掌控</b>。</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 9 單位經濟 -->
+<section class="slide" data-title="單位經濟（ROI/TCO）" aria-label="單位經濟">
+ <div class="inner split">
+  <div>
+   <div class="kicker st">Unit Economics · TCO</div>
+   <h2 class="gt st">規模越大，若成本不降，虧損越大</h2>
+   <p class="lead st">每項任務牽涉多次推理、瀏覽器操作與跨系統存取；任務越複雜，成本越高。</p>
+   <div class="grid g2 st" style="margin-top:18px">
+    <div class="card"><div class="num gt">−<span data-count="6">0</span><span class="unit">億美元/年</span></div><p>假設試算：1 億 MAU、每人月收 $1.5、月成本 $2</p></div>
+    <div class="card"><div class="num gt">−<span data-count="21.2" data-dec="1">0</span><span class="unit">億美元</span></div><p>Q3 自由現金流（支出不全歸因於 Muse）</p></div>
+   </div>
+  </div>
+  <div class="card st">
+   <h3>每位使用者每月 <span class="tag">延伸推演</span></h3>
+   <svg viewBox="0 0 360 220" width="100%" role="img" aria-label="收入與成本比較：現況與成本效率提升十倍情境">
+    <line x1="40" y1="180" x2="350" y2="180" stroke="#B8913F" stroke-width="1"/>
+    <!-- 現況 -->
+    <line class="draw" x1="80" y1="180" x2="80" y2="90" stroke="#6E4F14" stroke-width="34" style="--len:90"/>
+    <line class="draw" x1="125" y1="180" x2="125" y2="60" stroke="#5A1A2A" stroke-width="34" style="--len:120"/>
+    <text x="80" y="82" text-anchor="middle" font-size="13" fill="#2A2420">$1.5</text><text x="125" y="52" text-anchor="middle" font-size="13" fill="#2A2420">$2.0</text>
+    <text x="102" y="202" text-anchor="middle" font-size="12" fill="#5E544A">現況</text>
+    <!-- 10x -->
+    <line class="draw" x1="240" y1="180" x2="240" y2="90" stroke="#6E4F14" stroke-width="34" style="--len:90"/>
+    <line class="draw" x1="285" y1="180" x2="285" y2="168" stroke="#5A1A2A" stroke-width="34" style="--len:12"/>
+    <text x="240" y="82" text-anchor="middle" font-size="13" fill="#2A2420">$1.5</text><text x="285" y="160" text-anchor="middle" font-size="13" fill="#2A2420">$0.2</text>
+    <text x="262" y="202" text-anchor="middle" font-size="12" fill="#5E544A">成本效率 ×10</text>
+    <rect x="44" y="14" width="10" height="10" fill="#6E4F14"/><text x="58" y="23" font-size="11" fill="#5E544A">收入</text>
+    <rect x="100" y="14" width="10" height="10" fill="#5A1A2A"/><text x="114" y="23" font-size="11" fill="#5E544A">直接服務成本</text>
+   </svg>
+   <p class="small">管理層目標：一年內運算成本效率提升十倍以上（尚未實現）。若達成，同一假設下每年由虧 6 億轉為貢獻約 15.6 億美元毛利。</p>
+  </div>
+ </div>
+</section>
+
+<!-- 10 信任與治理 -->
+<section class="slide" data-title="信任與治理" aria-label="信任與治理">
+ <div class="inner">
+  <div class="kicker st">Trust &amp; Governance</div>
+  <h2 class="gt st">注意力經濟爭時間，任務經濟爭信任與授權</h2>
+  <div class="grid g3 st" style="margin-top:20px">
+   <div class="card"><h3>結構性利益衝突</h3><p>廣告平台服務的是想影響決策的企業；Agent 理論上應代表消費者。技術隔離不等於衝突消失。</p></div>
+   <div class="card"><h3>Meta 已採取的措施</h3><ul><li>對話與虛擬機資料與廣告系統隔離</li><li>資料存取權限控管</li><li>重要操作需使用者確認</li></ul></div>
+   <div class="card"><h3>仍待回答</h3><ul><li>推薦透明度</li><li>商業合作揭露</li><li>交易錯誤的責任歸屬</li></ul></div>
+  </div>
+  <div class="card st" style="margin-top:16px"><h3>合規框架對照 <span class="tag">延伸觀點</span></h3>
+   <p>Muse 已於 12 月進入歐盟：<b>GDPR</b>（個資處理目的與最小化）、<b>EU AI Act</b>（透明義務與高風險情境）、<b>ISO/IEC 42001</b>（AI 管理系統）、<b>ISO/IEC 27001</b>（資安控制）將成為「可被信任的 Agent」的最低門檻。</p></div>
+ </div>
+</section>
+
+<!-- 11 評估指標金字塔 -->
+<section class="slide" data-title="該看哪些指標" aria-label="評估指標">
+ <div class="inner split">
+  <div>
+   <div class="kicker st">Measures That Matter</div>
+   <h2 class="gt st">別只看使用者數，要看增量獲利</h2>
+   <p class="lead st">由下往上，是 Muse 從「有人用」走到「能賺錢」的驗證階梯。</p>
+   <p class="small st" style="margin-top:14px">點擊每一層，查看董事會該追蹤的問題。</p>
+  </div>
+  <div class="st">
+   <div class="pyr">
+    <div class="lyr l0" data-pop="增量獲利|扣除對既有廣告的侵蝕後，Muse 是否帶來新的獲利？"><span>增量獲利</span></div>
+    <div class="lyr l1" data-pop="付費轉換 · 交易收入|有多少使用者付費？每筆交易平台實收多少？"><span>付費轉換 · 交易收入</span></div>
+    <div class="lyr l2" data-pop="單位服務成本|每完成一項任務的推理與執行成本，是否持續下降？"><span>單位服務成本</span></div>
+    <div class="lyr l3" data-pop="任務完成率|使用者交辦的任務，有多少被正確完成？"><span>任務完成率</span></div>
+    <div class="lyr l4" data-pop="使用者數|規模是起點，不是證明。"><span>使用者數</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 12 三個啟示 -->
+<section class="slide" data-title="給經營者的三個啟示" aria-label="三個啟示">
+ <div class="inner">
+  <div class="kicker st">Implications for Leaders</div>
+  <h2 class="gt st">三個啟示：延伸核心、重設旅程、衡量成果</h2>
+  <div class="grid g3 st" style="margin-top:22px">
+   <div class="card arch" style="padding-top:34px"><div class="num gt">I</div><h3>第二曲線源自核心能力</h3><p>Meta 不是追熱潮，而是重組使用者、商家、通訊平台與運算能力。</p></div>
+   <div class="card arch" style="padding-top:34px"><div class="num gt">II</div><h3>為 AI Agent 重設顧客旅程</h3><p>除了 SEO、AEO 與社群，還要讓 Agent 讀得到正確的商品、庫存、價格與服務條件。下一位顧客可能是代理人。</p></div>
+   <div class="card arch" style="padding-top:34px"><div class="num gt">III</div><h3>指標從使用率走向成果</h3><p>衡量完成多少任務、改善多少流程、省下多少成本、創造多少營收。</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 12b 場景啟示 -->
+<section class="slide" data-title="場景啟示" aria-label="對我們場景的啟示">
+ <div class="inner">
+  <div class="kicker st">Our Context <span class="tag">延伸觀點</span></div>
+  <h2 class="gt st">落到我們的場景：遊戲、工廠與治理</h2>
+  <div class="grid g3 st" style="margin-top:22px">
+   <div class="card arch" style="padding-top:34px"><div class="num gt">遊戲</div><h3>營運 KPI 將被改寫</h3><p>過去靠推播與活動搶留存；Agent 時代，玩家可能請 AI 代打日常、代購道具、代管帳號。</p><p class="small" style="margin-top:8px">衝擊：現有留存 KPI、防外掛與反詐欺治理</p></div>
+   <div class="card arch" style="padding-top:34px"><div class="num gt">工廠</div><h3>任務經濟已在發生</h3><p>Agentic AI 接手工單異常處理、排程調整與採購詢價，價值以「完成的任務」計算。</p><p class="small" style="margin-top:8px">指標：不看使用時數，看任務完成與成本節省</p></div>
+   <div class="card arch" style="padding-top:34px"><div class="num gt">治理</div><h3>先定義權限邊界</h3><p>Agent 代辦涉及授權、稽核軌跡與個資。在 ISO 42001 與 GDPR / EU AI Act 框架下，明確定義權限、human-in-the-loop 節點與責任歸屬。</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 13 決策請求 -->
+<section class="slide" data-title="決策請求" aria-label="決策請求">
+ <div class="inner">
+  <div class="kicker st">The Ask <span class="tag">延伸建議</span></div>
+  <h2 class="gt st">請董事會核准三項「Agent-Ready」行動</h2>
+  <div class="grid g3 st" style="margin-top:22px">
+   <div class="card"><div class="num gt">30<span class="unit">天</span></div><h3>盤點可被 Agent 讀取的資料</h3><p>商品、即時庫存、價格、保固與退換條件，建立結構化資料與 API。</p></div>
+   <div class="card"><div class="num gt">60<span class="unit">天</span></div><h3>改寫 AI 專案 KPI</h3><p>由使用率改為任務完成率、單位成本與營收貢獻，納入 ROI/TCO 追蹤。</p></div>
+   <div class="card"><div class="num gt">90<span class="unit">天</span></div><h3>建立 Agent 治理框架</h3><p>對齊 ISO 42001 與 EU AI Act：權限分級、重要操作確認、交易責任歸屬。</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 14 結尾 -->
+<section class="slide" data-title="結語" aria-label="結語">
+ <div class="inner split">
+  <div>
+   <div class="kicker st">Closing</div>
+   <p class="st" style="font-family:var(--serif);font-size:clamp(20px,2.2vw,30px);line-height:1.6;margin-top:16px">過去最有價值的網路企業，知道消費者<b>想看什麼</b>；</p>
+   <h1 class="gt st" style="font-size:clamp(28px,3.6vw,50px);margin-top:8px">未來最有價值的，知道消費者想完成什麼——並能替他完成。</h1>
+   <div class="goldline st" style="max-width:360px"></div>
+   <div class="st" style="display:flex;align-items:center;gap:16px">
+    <div class="avatar-lg" style="width:110px"><img src="data:image/jpeg;base64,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" alt="Howard Liao 大頭照"></div>
+    <div><div style="font-family:var(--serif);font-size:22px;font-weight:700">Thank you</div><div class="small">Howard Liao</div></div>
+   </div>
+  </div>
+  <div class="st">
+   <div class="pyr">
+    <div class="lyr l0" data-pop="信任|任務經濟的終極壁壘。"><span>信任</span></div>
+    <div class="lyr l1" data-pop="授權|使用者願意把重要任務交出去。"><span>授權</span></div>
+    <div class="lyr l2" data-pop="執行|規劃、推理、跨系統完成交易。"><span>執行</span></div>
+    <div class="lyr l3" data-pop="理解|理解使用者真正想完成的目標。"><span>理解</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="popT"><div class="box"><button class="x" aria-label="關閉">×</button><h3 class="gt" id="popT"></h3><p id="popB"></p></div></div>
+<div class="overview" id="ov" role="dialog" aria-label="頁面總覽"><div class="kicker">Overview · Esc 關閉</div><div class="ovg"></div></div>
+
+<script>
+(() => {
+  const slides=[...document.querySelectorAll('.slide')], N=slides.length;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dots=document.querySelector('nav.dots'), pg=document.getElementById('pg'), bar=document.querySelector('.progress');
+  const ov=document.getElementById('ov'), ovg=ov.querySelector('.ovg'), pop=document.getElementById('pop');
+  let cur=0, lock=false;
+
+  /* 金字塔：依層數計算梯形 clip-path（上窄下寬） */
+  document.querySelectorAll('.pyr').forEach(p=>{
+    const ls=[...p.children], n=ls.length;
+    ls.forEach((l,i)=>{
+      const wt=.3+.7*i/n, wb=.3+.7*(i+1)/n, a=(1-wt)/2*100, b=(1-wb)/2*100;
+      l.style.clipPath=`polygon(${a}% 0,${100-a}% 0,${100-b}% 100%,${b}% 100%)`;
+      l.style.animationDelay=(.15+i*.12)+'s';
+      l.tabIndex=0; l.setAttribute('role','button');
+    });
+  });
+
+  /* 頁角頭像 */
+  const AV=document.querySelector('.avatar-lg img').src;
+  slides.forEach((s,i)=>{ if(i>0&&i<N-1){ const d=document.createElement('div'); d.className='corner-av';
+    d.innerHTML=`<img src="${AV}" alt="Howard Liao 頭像"><span>Howard Liao · ${String(i+1).padStart(2,'0')}</span>`; s.appendChild(d);} });
+
+  /* 圓點與總覽 */
+  slides.forEach((s,i)=>{
+    const b=document.createElement('button'); b.setAttribute('aria-label',`第 ${i+1} 頁：${s.dataset.title}`); b.onclick=()=>go(i); dots.appendChild(b);
+    const o=document.createElement('button'); o.innerHTML=`<b>${String(i+1).padStart(2,'0')}</b>${s.dataset.title}`; o.onclick=()=>{go(i);toggleOv(false)}; ovg.appendChild(o);
+  });
+
+  /* count-up */
+  function countUp(s){
+    s.querySelectorAll('[data-count]').forEach(el=>{
+      const end=parseFloat(el.dataset.count), dec=+(el.dataset.dec||0);
+      if(reduce){el.textContent=end.toFixed(dec);return}
+      const t0=performance.now(), dur=1500;
+      const step=t=>{const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3);
+        el.textContent=(end*e).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}); if(k<1) requestAnimationFrame(step)};
+      requestAnimationFrame(step);
+    });
+  }
+
+  function go(i){
+    i=Math.max(0,Math.min(N-1,i)); if(i===cur&&slides[i].classList.contains('active')) return;
+    slides.forEach((s,k)=>{s.classList.toggle('active',k===i); s.classList.toggle('prev',k<i); s.setAttribute('aria-hidden',k!==i)});
+    cur=i; pg.textContent=`${i+1} / ${N}`; bar.style.width=((i+1)/N*100)+'%';
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+    [...ovg.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+    countUp(slides[i]); slides[i].scrollTop=0;
+  }
+  const next=()=>go(cur+1), prev=()=>go(cur-1);
+  document.getElementById('nextB').onclick=next; document.getElementById('prevB').onclick=prev;
+
+  function toggleOv(v){ov.classList.toggle('show',v)}
+  function showPop(l){const [t,b]=l.dataset.pop.split('|'); document.getElementById('popT').textContent=t; document.getElementById('popB').textContent=b; pop.classList.add('show'); pop.querySelector('.x').focus()}
+  document.querySelectorAll('[data-pop]').forEach(l=>{l.onclick=()=>showPop(l); l.onkeydown=e=>{if(e.key==='Enter'){e.stopPropagation();showPop(l)}}});
+  pop.onclick=e=>{if(e.target===pop||e.target.classList.contains('x')) pop.classList.remove('show')};
+
+  addEventListener('keydown',e=>{
+    if(e.key==='Escape'){pop.classList.remove('show');toggleOv(false);return}
+    if(pop.classList.contains('show')) return;
+    if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}
+    else if(e.key==='Home') go(0); else if(e.key==='End') go(N-1);
+    else if(e.key.toLowerCase()==='f'){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{}) }
+    else if(e.key.toLowerCase()==='g') toggleOv(!ov.classList.contains('show'));
+  });
+
+  /* 滾輪（節流；頁內可捲動時先捲內容） */
+  addEventListener('wheel',e=>{
+    if(ov.classList.contains('show')||pop.classList.contains('show')) return;
+    const s=slides[cur], canScroll=s.scrollHeight>s.clientHeight+4;
+    if(canScroll){const atEnd=s.scrollTop+s.clientHeight>=s.scrollHeight-2, atTop=s.scrollTop<=0;
+      if((e.deltaY>0&&!atEnd)||(e.deltaY<0&&!atTop)) return;}
+    if(lock||Math.abs(e.deltaY)<20) return; lock=true; setTimeout(()=>lock=false,900);
+    e.deltaY>0?next():prev();
+  },{passive:true});
+
+  /* 觸控滑動 */
+  let tx=0,ty=0;
+  addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+  addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)) dx<0?next():prev()},{passive:true});
+
+  /* 視差 */
+  if(!reduce) addEventListener('mousemove',e=>{
+    const x=(e.clientX/innerWidth-.5), y=(e.clientY/innerHeight-.5);
+    document.querySelectorAll('.slide.active .pyr').forEach(p=>p.style.transform=`translate(${x*-14}px,${y*-10}px)`);
+  });
+
+  go(0);
+})();
+</script>
+</body>
+</html>
