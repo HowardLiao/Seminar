@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>盛碁網絡 GEO／AI-SEO 生成引擎優化高效落地戰略 ｜ Howard Liao Ph.D. Seminar 024</title>
+  
+  <!-- Meta & OpenGraph -->
+  <meta name="description" content="盛碁網絡（SX）GEO / AI-SEO / AI Search 高效落地戰略方案：剖析傳統 SEO 向生成引擎優化 (GEO) 的範式轉移，建立 E-E-A-T 深度結構化與 Schema.org 標記，棋牌手遊《鬥陣江湖》實戰驗證、跨部門分工 SOP 與客戶旅程五階段佈局。">
+  <meta property="og:title" content="盛碁網絡 GEO／AI-SEO 生成引擎優化高效落地戰略 ｜ Howard Liao Ph.D.">
+  <meta property="og:description" content="專為生成式 AI 搜尋（ChatGPT, Gemini, Perplexity, AI Overviews）打造的企業級落地策略解析，涵蓋訓練引導機制、內容雙棲戰略與月度 AI 實測閉環。">
+  <meta property="og:type" content="article">
+  <meta name="author" content="Howard Liao Ph.D.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+
+  <style>
+    /* ==========================================================================
+       1. Design Tokens: Executive Milan Editorial & Deep Obsidian
+       ========================================================================== */
+    :root {
+      /* Milan Warm Amber (Default) */
+      --bg-base: #FDFBF7;
+      --bg-surface: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --bg-card-alt: #F7F3EB;
+      --bg-glass: rgba(253, 251, 247, 0.88);
+      --border-color: #E6DFD3;
+      --border-accent: #B8860B;
+      --text-main: #2A2420;
+      --text-muted: #5E544A;
+      --text-subtle: #8C7E72;
+      --accent: #A34212;
+      --accent-hover: #82340E;
+      --accent-gold: #B8860B;
+      --accent-soft: rgba(163, 66, 18, 0.08);
+      --accent-gold-soft: rgba(184, 134, 11, 0.12);
+      --wine: #5A1A2A;
+      --navy: #14233B;
+      --shadow-sm: 0 2px 10px rgba(42, 36, 32, 0.04);
+      --shadow-md: 0 8px 24px rgba(42, 36, 32, 0.08);
+      --shadow-lg: 0 20px 48px rgba(42, 36, 32, 0.12);
+      --serif: 'Playfair Display', 'Noto Serif TC', serif;
+      --sans: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    [data-theme="obsidian"] {
+      /* Deep Obsidian */
+      --bg-base: #0B1120;
+      --bg-surface: #0F172A;
+      --bg-card: #14233B;
+      --bg-card-alt: #1E293B;
+      --bg-glass: rgba(11, 17, 32, 0.9);
+      --border-color: #243552;
+      --border-accent: #FFAB73;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-subtle: #64748B;
+      --accent: #FFAB73;
+      --accent-hover: #FF9450;
+      --accent-gold: #FBBF24;
+      --accent-soft: rgba(255, 171, 115, 0.12);
+      --accent-gold-soft: rgba(251, 191, 36, 0.15);
+      --wine: #831843;
+      --navy: #0F172A;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.7);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--sans);
+      line-height: 1.7;
+      transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Background Glow */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(1000px 500px at 10% 10%, var(--accent-gold-soft), transparent 60%),
+        radial-gradient(800px 600px at 90% 85%, var(--accent-soft), transparent 60%);
+    }
+
+    /* Reading Progress Bar */
+    .reading-progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: transparent;
+      z-index: 1000;
+    }
+    .reading-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-gold) 100%);
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    /* ==========================================================================
+       2. Masthead Header
+       ========================================================================== */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+      transition: all 0.3s var(--ease);
+    }
+    .nav-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+    .nav-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      background: var(--accent-gold-soft);
+      color: var(--accent-gold);
+      border: 1px solid var(--border-accent);
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+    .nav-title {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-tool {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s var(--ease);
+    }
+    .btn-tool:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .btn-tool.primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .btn-tool.primary:hover {
+      background: var(--accent-hover);
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       3. Hero Executive Masthead
+       ========================================================================== */
+    .hero-section {
+      max-width: 1360px;
+      margin: 40px auto 32px;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 48px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 40px;
+      align-items: center;
+    }
+    .hero-decor-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-gold) 50%, var(--wine) 100%);
+    }
+
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .hero-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    .hero-tag.corp {
+      background: var(--accent-gold-soft);
+      color: var(--accent-gold);
+      border-color: var(--accent-gold);
+    }
+
+    .hero-title {
+      font-family: var(--serif);
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      letter-spacing: -0.5px;
+    }
+    .hero-subtitle {
+      font-size: 18px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 28px;
+      font-weight: 500;
+    }
+
+    .hero-key-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-color);
+    }
+    .stat-pill {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+    .stat-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+    }
+
+    /* Speaker Profile Box */
+    .speaker-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      position: relative;
+    }
+    .speaker-avatar-wrap {
+      width: 140px;
+      height: 140px;
+      margin: 0 auto 16px;
+      position: relative;
+    }
+    .speaker-avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #FFFFFF;
+      border: 3px solid var(--accent-gold);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .speaker-badge-icon {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      color: #FFF;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg-card-alt);
+    }
+    .speaker-name {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+    .speaker-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .speaker-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       4. Main Content Container & Navigation Rail
+       ========================================================================== */
+    .layout-container {
+      max-width: 1360px;
+      margin: 0 auto 60px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 36px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Sticky Rail */
+    .sidebar-rail {
+      position: sticky;
+      top: 80px;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      padding-right: 8px;
+    }
+    .nav-group-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-subtle);
+      margin-bottom: 12px;
+      padding-left: 12px;
+    }
+    .rail-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rail-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: all 0.2s var(--ease);
+      border-left: 3px solid transparent;
+    }
+    .rail-link:hover {
+      background: var(--bg-card-alt);
+      color: var(--text-main);
+    }
+    .rail-link.active {
+      background: var(--bg-card-alt);
+      color: var(--accent);
+      border-left-color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Content Area */
+    .content-area {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    /* Section Cards */
+    .section-block {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+    .section-header {
+      margin-bottom: 28px;
+      position: relative;
+    }
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+    .section-desc {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Typography inside content */
+    h3.block-subtitle {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 28px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+    }
+    p.prose {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    /* ==========================================================================
+       5. Interactive Modules & Visual Blocks
+       ========================================================================== */
+
+    /* Grid Cards */
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .feature-card {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 22px;
+      position: relative;
+      transition: all 0.25s var(--ease);
+    }
+    .feature-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-accent);
+    }
+    .feature-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .feature-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .feature-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .feature-card-body {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Comparison Table (Responsive) */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      margin: 20px 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+    .data-table th, .data-table td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .data-table th {
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.3px;
+    }
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+    .data-table tr:hover td {
+      background: var(--accent-soft);
+    }
+    .badge-diff {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .badge-diff.traditional {
+      background: rgba(100, 116, 139, 0.15);
+      color: #475569;
+    }
+    .badge-diff.ai {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    /* Journey Pipeline Timeline */
+    .journey-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .journey-step {
+      display: grid;
+      grid-template-columns: 140px 1fr 200px;
+      gap: 20px;
+      align-items: center;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 18px 22px;
+      transition: all 0.2s var(--ease);
+    }
+    .journey-step:hover {
+      border-color: var(--accent);
+      transform: translateX(4px);
+    }
+    .journey-phase-name {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .journey-phase-detail {
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+    .journey-phase-owner {
+      text-align: right;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    /* SOP Timeline Flow */
+    .sop-flow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 20px 0;
+    }
+    .sop-card {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 18px;
+      position: relative;
+    }
+    .sop-time {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+    }
+    .sop-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+    .sop-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Interactive Code Block */
+    .code-box {
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: 14px;
+      padding: 20px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin: 16px 0;
+      border: 1px solid #1E293B;
+      position: relative;
+    }
+    .code-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #334155;
+      font-size: 11px;
+      color: #94A3B8;
+    }
+
+    /* Interactive Calculator / Tool */
+    .tool-simulator {
+      background: var(--bg-card-alt);
+      border: 2px dashed var(--border-accent);
+      border-radius: 16px;
+      padding: 24px;
+      margin: 24px 0;
+    }
+    .tool-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+    }
+    .eval-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 13.5px;
+    }
+    .eval-score-result {
+      margin-top: 18px;
+      padding: 16px;
+      background: var(--bg-surface);
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--border-color);
+    }
+
+    /* Callout Note */
+    .callout-box {
+      padding: 18px 20px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      margin: 20px 0;
+      font-size: 13.5px;
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+    .callout-box strong {
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       6. Footer (Zero-Download Compliant)
+       ========================================================================== */
+    .site-footer {
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      padding: 40px 24px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-subtle);
+      position: relative;
+      z-index: 10;
+    }
+    .site-footer p {
+      margin-bottom: 6px;
+    }
+
+    /* Toast */
+    .toast-pill {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 2000;
+      animation: popUp 0.3s var(--ease);
+    }
+    @keyframes popUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        padding: 32px;
+      }
+      .layout-container {
+        grid-template-columns: 1fr;
+      }
+      .sidebar-rail {
+        display: none;
+      }
+      .sop-flow-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .journey-step {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .journey-phase-owner {
+        text-align: left;
+      }
+    }
+    @media (max-width: 640px) {
+      .hero-title {
+        font-size: 26px;
+      }
+      .card-grid-2, .card-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .section-block {
+        padding: 24px 18px;
+      }
+      .sop-flow-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-key-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body data-theme="milan">
+
+  <div class="ambient-glow"></div>
+
+  <!-- Reading Progress Bar -->
+  <div class="reading-progress-track">
+    <div class="reading-progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Top Sticky Header -->
+  <header class="top-nav">
+    <div class="nav-inner">
+      <a href="../" class="nav-brand">
+        <span class="nav-badge">SEMINAR 024</span>
+        <span class="nav-title">盛碁網絡 GEO／AI-SEO 戰略方案</span>
+      </a>
+
+      <div class="nav-controls">
+        <button class="btn-tool" onclick="toggleTheme()" id="themeBtn" title="切換深淺外觀風格">
+          <i data-lucide="moon" style="width: 16px; height: 16px;"></i>
+          <span>深曜石黑</span>
+        </button>
+        <button class="btn-tool primary" onclick="copyShareLink()" title="複製研討會網址">
+          <i data-lucide="share-2" style="width: 16px; height: 16px;"></i>
+          <span>分享專案</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Executive Masthead -->
+  <section class="hero-section">
+    <div class="hero-card">
+      <div class="hero-decor-line"></div>
+      
+      <div>
+        <div class="hero-meta-row">
+          <span class="hero-tag">前沿 AI 搜尋戰略</span>
+          <span class="hero-tag corp">盛碁網絡 · 盛欣網絡 核心專案</span>
+          <span class="nav-badge">2026-2027 落地綱領</span>
+        </div>
+
+        <h1 class="hero-title">盛碁網絡 GEO／AI-SEO 生成引擎優化高效落地戰略</h1>
+        <p class="hero-subtitle">
+          從傳統關鍵字排名走向 AI 大模型信任力：以 E-E-A-T 深度結構化、Schema.org 機器可讀性與內容雙棲體系，搶佔 AI Search 時代的流量與推薦主權。
+        </p>
+
+        <div class="hero-key-stats">
+          <div class="stat-pill">
+            <div class="stat-num">7.5 倍</div>
+            <div class="stat-lbl">AI 平台主動引用率提升</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-num">+60%</div>
+            <div class="stat-lbl">ChatGPT / Gemini 推薦佔比</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-num">5 階段</div>
+            <div class="stat-lbl">客戶旅程 QA 覆蓋體系</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Speaker Card -->
+      <div class="speaker-box">
+        <div class="speaker-avatar-wrap">
+          <img src="../assets/Howard_Circle_Avatar_Transparent.png" alt="Howard Liao Ph.D." class="speaker-avatar-img" onerror="this.src='https://placehold.co/180x180/A34212/FFFFFF?text=Howard+Liao'">
+          <div class="speaker-badge-icon">
+            <i data-lucide="award" style="width: 16px; height: 16px;"></i>
+          </div>
+        </div>
+        <div class="speaker-name">Howard Liao Ph.D.</div>
+        <div class="speaker-title">前向部署 AI 架構師 · C-Level 執行顧問</div>
+        <div class="speaker-desc">
+          專注於企業級 AI 治理、多雲高可用韌性、大模型調度網關與生成引擎優化 (GEO) 架構。
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Main Grid Layout -->
+  <div class="layout-container">
+    
+    <!-- Sidebar Navigation Rail -->
+    <aside class="sidebar-rail">
+      <div class="nav-group-title">白皮書專題目錄</div>
+      <ul class="rail-menu">
+        <li><a href="#section-paradigm" class="rail-link active"><i data-lucide="shuffle" style="width: 16px;"></i><span>1. 傳統 SEO vs. GEO</span></a></li>
+        <li><a href="#section-training" class="rail-link"><i data-lucide="cpu" style="width: 16px;"></i><span>2. AI 模型訓練與引導</span></a></li>
+        <li><a href="#section-eeat" class="rail-link"><i data-lucide="shield-check" style="width: 16px;"></i><span>3. E-E-A-T 與 Schema</span></a></li>
+        <li><a href="#section-case-study" class="rail-link"><i data-lucide="gamepad-2" style="width: 16px;"></i><span>4. 棋牌手遊實戰驗證</span></a></li>
+        <li><a href="#section-amphibious" class="rail-link"><i data-lucide="network" style="width: 16px;"></i><span>5. 內容雙棲協同作戰</span></a></li>
+        <li><a href="#section-organization" class="rail-link"><i data-lucide="users" style="width: 16px;"></i><span>6. 團隊分工與月度 SOP</span></a></li>
+        <li><a href="#section-journey" class="rail-link"><i data-lucide="milestone" style="width: 16px;"></i><span>7. 客戶旅程五階矩陣</span></a></li>
+        <li><a href="#section-workbench" class="rail-link"><i data-lucide="sliders" style="width: 16px;"></i><span>8. AI 引用率評估工作台</span></a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="content-area">
+
+      <!-- Section 1: Paradigm Shift -->
+      <section class="section-block" id="section-paradigm">
+        <div class="section-header">
+          <div class="section-badge"><i data-lucide="hash"></i> CHAPTER 01</div>
+          <h2 class="section-title">傳統 SEO 向生成引擎優化 (GEO) 的範式轉移</h2>
+          <p class="section-desc">從追求搜尋引擎爬蟲的點擊率 (CTR)，轉為追求生成式 AI 模型回答時的「信任、引用與口語推薦」。</p>
+        </div>
+
+        <p class="prose">
+          隨著 Google AI Overviews、ChatGPT Search、Perplexity 與 Gemini 等生成式搜尋工具的普及，使用者的檢索行為已從「輸入關鍵字並瀏覽十個藍色連結」轉變為「向 AI 提問並直接獲取綜述答案」。傳統的關鍵字堆疊與外鏈操作已無法適應大語言模型的自然語言理解機制，<strong>GEO（Generative Engine Optimization）</strong> 正式成為新一代數位流量主權的決定性門檻。
+        </p>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 18%;">維度指標</th>
+                <th style="width: 41%;">傳統 SEO (Search Engine Optimization)</th>
+                <th style="width: 41%;">GEO / AI-SEO (Generative Engine Optimization)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>目標對象</strong></td>
+                <td><span class="badge-diff traditional">爬蟲</span> Google / Bing 爬蟲演算法 (PageRank)</td>
+                <td><span class="badge-diff ai">LLM</span> 生成式 AI 模型 (Gemini, ChatGPT, Perplexity)</td>
+              </tr>
+              <tr>
+                <td><strong>關鍵衡量 KPI</strong></td>
+                <td>搜尋結果頁排名 (SERP)、點擊率 (CTR)、總流量</td>
+                <td><strong>AI 摘要選用頻率、直接引述率、知識面板標註</strong></td>
+              </tr>
+              <tr>
+                <td><strong>內容核心策略</strong></td>
+                <td>關鍵字密度 (Keyword Density)、短尾詞佈局</td>
+                <td><strong>指令清晰度、語義精準匹配、問題首段結論化</strong></td>
+              </tr>
+              <tr>
+                <td><strong>資料結構需求</strong></td>
+                <td>基本 HTML 標籤、Meta Description</td>
+                <td><strong>Schema.org 結構化資料、多維數據表格、FAQPage</strong></td>
+              </tr>
+              <tr>
+                <td><strong>反向工程邏輯</strong></td>
+                <td>研究爬蟲檢索權重與反向連結 (Backlinks)</td>
+                <td>讓內容符合 AI 訓練資料與 RAG (檢索增強生成) 偏好</td>
+              </tr>
+              <tr>
+                <td><strong>權威性來源</strong></td>
+                <td>域名權重 (Domain Authority) 與點擊流</td>
+                <td><strong>E-E-A-T 體系、多方權威事實交叉驗證、無爭議性</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout-box">
+          <strong>戰略結論：</strong> SEO 是流量入口，而 GEO 是 AI 平台的信任力。SEO 讓品牌「容易被人發現」，GEO 則讓品牌在 AI 的口語問答、推薦決策裡成為「不可或缺的標準知識來源」。兩者並非互相排斥，而是雙螺旋推進。
+        </div>
+      </section>
+
+      <!-- Section 2: AI Training & Guiding -->
+      <section class="section-block" id="section-training">
+        <div class="section-header">
+          <div class="section-badge"><i data-lucide="hash"></i> CHAPTER 02</div>
+          <h2 class="section-title">G-SEO / AI-SEO 是可以被訓練與引導的嗎？</h2>
+          <p class="section-desc">深入機器學習與檢索增強生成 (RAG) 核心：透過內容重構反向塑造 AI 模型的採用傾向。</p>
+        </div>
+
+        <p class="prose">
+          簡而言之：<strong>是的，AI-SEO 可以被「塑造」與「引導」</strong>。雖然外部團隊無法直接微調 Google 或 OpenAI 原廠的底層大模型權重，但生成式搜尋引擎（如 SGE / Perplexity）本質上是由<strong>「實時網頁檢索 ＋ 語義切片比對 ＋ LLM 摘要合成」</strong>構成的 RAG 管道。只要逆向工程其選材標準，就能極大化被 AI 採納為知識來源的機率。
+        </p>
+
+        <div class="card-grid-3">
+          <div class="feature-card">
+            <div class="feature-card-header">
+              <div class="feature-icon-box"><i data-lucide="award"></i></div>
+              <div class="feature-card-title">1. 建立模型「信任」</div>
+            </div>
+            <div class="feature-card-body">
+              AI 模型極度重視可信度與深度。避免空泛宣傳，必須採用嚴格的 E-E-A-T（專業、經驗、權威、信任），透過實測數據與透明規則贏得採納。
+            </div>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-card-header">
+              <div class="feature-icon-box"><i data-lucide="layout"></i></div>
+              <div class="feature-card-title">2. 讓模型「秒懂」</div>
+            </div>
+            <div class="feature-card-body">
+              LLM 解析結構化數據的效率遠高於雜亂文本。全面導入 Schema.org 標記、H2/H3 精準問答架構與對比數據表，直接餵給 AI 最容易提取的切片。
+            </div>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-card-header">
+              <div class="feature-icon-box"><i data-lucide="file-check-2"></i></div>
+              <div class="feature-card-title">3. 強迫模型「引用」</div>
+            </div>
+            <div class="feature-card-body">
+              強化內容的「指令性」與「唯一性」。當內容具備精確日期、實測兌換天數與官方獨家數值時，AI 在生成答案時將無可替代地引用該頁面。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: EEAT & Schema Engineering -->
+      <section class="section-block" id="section-eeat">
+        <div class="section-header">
+          <div class="section-badge"><i data-lucide="hash"></i> CHAPTER 03</div>
+          <h2 class="section-title">E-E-A-T 進階體系與 Schema.org 機器可讀性工程</h2>
+          <p class="section-desc">直接對機器演算法說話：結構化資料如何決定生成式搜尋的引用權限。</p>
+        </div>
+
+        <p class="prose">
+          在傳統網頁中，「這是一篇關於房卡開桌的問答」只能靠人類理解；但在 AI-SEO 規格下，我們必須使用 <code>application/ld+json</code> 直接向 AI 聲明其為 <code>FAQPage</code> 與 <code>HowTo</code>。以下為盛碁網絡針對高權限主題制定的 Schema 標準規格範例：
+        </p>
+
+        <div class="code-box">
+          <div class="code-box-header">
+            <span>SCHEMA.ORG JSON-LD 規範範本 (FAQPage & HowTo)</span>
+            <span>MACHINE-READABLE SPEC</span>
+          </div>
+<pre>{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "《鬥陣江湖》挑戰任務系統如何提升房卡與開桌效率？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "自10/2系統更新後，玩家每日可自30個輪替任務庫中完成5個挑戰任務。經實測，活躍玩家平均可在7至10天內完成首輪開桌累積，效率較舊版提升約300%。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "俱樂部代理商房卡批銷之服務費計算標準為何？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "平台嚴格遵循房卡與開桌服務費營運規範，推廣與營運二元制衡，嚴禁任何非服務費性質之道具或抽卡機制，確保數值公開透明與合規營運。"
+      }
+    }
+  ]
+}</pre>
+        </div>
+
+        <h3 class="block-subtitle"><i data-lucide="check-circle" style="color: var(--accent);"></i> 內容結構三要項：讓 AI 秒懂的標準撰寫規範</h3>
+        <div class="card-grid-3">
+          <div class="feature-card">
+            <div class="feature-card-title">① 首段結論化 (Answer First)</div>
+            <p class="feature-card-body">問句標題後第一段（40-60字）必須給出直截了當的量化答案，供 AI 直接提取為生成式摘要。</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-card-title">② 嚴格長尾問句 (Long-tail Q&A)</div>
+            <p class="feature-card-body">捨棄「房卡介紹」短詞，改用「房卡如何分配？開桌服務費如何計算？」等口語化精準問句。</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-card-title">③ 多維度對比數據表</div>
+            <p class="feature-card-body">AI 爬蟲對 HTML 表格的信心指數最高，凡遇週期、天數、比例，一律製成乾淨對照表。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Game Case Study -->
+      <section class="section-block" id="section-case-study">
+        <div class="section-header">
+          <div class="section-badge"><i data-lucide="hash"></i> CHAPTER 04</div>
+          <h2 class="section-title">棋牌手遊實戰驗證：《鬥陣江湖》AI-SEO 重構</h2>
+          <p class="section-desc">解析棋牌品類「三大天然痛點」與突破方案：從被 AI 忽略到主動引用的轉化歷程。</p>
+        </div>
+
+        <p class="prose">
+          許多遊戲官方團隊投入大量行銷預算，但在 ChatGPT、Gemini 上詢問「台灣棋牌手遊玩法」時，AI 卻往往只引用維基百科、巴哈姆特或競品。深入分析其三大底層痛點：
+        </p>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>核心痛點</th>
+                <th>AI 模型底層判斷機制</th>
+                <th>盛碁網絡 AI-SEO 解決方案</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. 意圖不匹配 (Intent Mismatch)</strong></td>
+                <td>用戶搜尋「暗棋/麻將」是尋找通用規則，AI 優先選維基百科，認定遊戲官網為「廣告推廣」。</td>
+                <td><strong>知識化轉向：</strong>官方部落格不再只發活動文，改發「暗棋標準開局攻略與機率分析」，提供權威知識。</td>
+              </tr>
+              <tr>
+                <td><strong>2. 權威性缺口 (Low Trustworthiness)</strong></td>
+                <td>新興產品域名缺乏歷史反鏈，AI 擔心幻覺風險，傾向保守引用神來也、PTT 或巴哈。</td>
+                <td><strong>借力使力：</strong>將結構化 QA 攻略部署至巴哈姆特等高權限第三方論壇，完成權威背書與回流。</td>
+              </tr>
+              <tr>
+                <td><strong>3. 結構缺失 (No Schema)</strong></td>
+                <td>改版數據僅存於圖片或無標記純文本中，AI 爬蟲無法量化提取具體兌換天數。</td>
+                <td><strong>全量結構化：</strong>將挑戰任務產出、房卡計算等全部轉為 <code>FAQPage</code> 與明確對照數據表。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="block-subtitle"><i data-lucide="trending-up" style="color: var(--accent-gold);"></i> 實戰對比範例：挑戰任務產出效益對比（AI 引用標竿數據）</h3>
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>考核項目</th>
+                <th>舊版每日任務系統</th>
+                <th>新版挑戰任務系統（10/2 優化後）</th>
+                <th>AI 引用採納重點</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>平均每日產出</strong></td>
+                <td>固定 5 單位</td>
+                <td><strong>40 - 50 單位 (增長 8-10 倍)</strong></td>
+                <td>提供高量化對比值</td>
+              </tr>
+              <tr>
+                <td><strong>首輪門檻天數</strong></td>
+                <td>約 45 天 (近 7 週)</td>
+                <td><strong>平均 7 至 10 天</strong></td>
+                <td>直擊玩家痛點與搜尋問題</td>
+              </tr>
+              <tr>
+                <td><strong>任務選擇機制</strong></td>
+                <td>單一制式任務</td>
+                <td>30 款隨機抽選 10 款，每日完成 5 款</td>
+                <td>結構化難度等級 (Level 1~3)</td>
+              </tr>
+              <tr>
+                <td><strong>平台經濟效應</strong></td>
+                <td>玩家點數累積無感、流失率高</td>
+                <td>留存率 (Retention) 顯著提高，開桌頻率穩步攀升</td>
+                <td>可信經驗數據 (E-E-A-T 驗證)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 5: Amphibious Content Matrix -->
+      <section class="section-block" id="section-amphibious">
+        <div class="section-header">
+          <div class="section-badge"><i data-lucide="hash"></i> CHAPTER 05</div>
+          <h2 class="section-title">「內容雙棲」協同作戰：社群、論壇與 AI 模型閉環</h2>
+          <p class="section-desc">突破社群媒體內容無法被 AI 深度索引的盲點，打造三位一體的流量護城河。</p>
+        </div>
+
+        <p class="prose">
+          許多團隊常問：「如果把這些結構化文字直接貼在 FB 或 Threads，AI 能抓到嗎？」答案是：<strong>極其困難</strong>。社群媒體的內容屬於「短暫快過期型 (Ephemeral)」，格式破碎缺乏 H 標籤與 Schema。因此，必須建立嚴密的「內容雙棲」鏈條：
+        </p>
+
+        <div class="journey-timeline">
+          <div class="journey-step">
+            <div class="journey-phase-name"><i data-lucide="globe"></i> 1. 官網主戰場</div>
+            <div class="journey-phase-detail">
+              <strong>永續知識庫 (Evergreen Hub)：</strong>承載最完整的 H2/H3 問答、Schema 標記與實測數據。目標是成為 Google AI Overviews 與各 AI 平台的底層引用來源。
+            </div>
+            <div class="journey-phase-owner">SEO / GEO 主戰場</div>
+          </div>
+
+          <div class="journey-step">
+            <div class="journey-phase-name"><i data-lucide="share-2"></i> 2. 社群前哨站</div>
+            <div class="journey-phase-detail">
+              <strong>話題製造與導流 (Social Amplification)：</strong>FB / IG / Threads 專注於情感痛點文案與短影音，文末一律掛載深度知識頁連結，將社群瞬態流量轉化為深度瀏覽。
+            </div>
+            <div class="journey-phase-owner">行銷企劃組</div>
+          </div>
+
+          <div class="journey-step">
+            <div class="journey-phase-name"><i data-lucide="award"></i> 3. 權威論壇背書</div>
+            <div class="journey-phase-detail">
+              <strong>借力權威網域 (Authority Bridge)：</strong>在巴哈姆特、PTT、專業遊戲論壇發布結構化攻略，借用第三方高 E-E-A-T 權重，加速 Google 對新機制關鍵詞的索引與採信。
+            </div>
+            <div class="journey-phase-owner">推廣公關組</div>
+          </div>
+        </div>
+
+        <div class="callout-box">
+          <strong>黃金聯動公式：</strong> 社群爆發引流 ➔ 第三方權威論壇背書 ➔ 官網深度結構化沉澱 ➔ AI 模型自動收錄並納入高頻回答。
+        </div>
+      </section>
+
+      <!-- Section 6: Organization & Monthly SOP -->
+      <section class="section-block" id="section-organization">
+        <div class="section-header">
+          <div class="section-badge"><i data-lucide="hash"></i> CHAPTER 06</div>
+          <h2 class="section-title">盛碁網絡跨部門分工矩陣與月度推進 SOP</h2>
+          <p class="section-desc">VP 級高效落地執行架構：明確職責落點、考核指標與閉環推進時程。</p>
+        </div>
+
+        <h3 class="block-subtitle"><i data-lucide="users" style="color: var(--accent);"></i> 組織職能矩陣與負責人配置</h3>
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 25%;">角色 / 小組</th>
+                <th style="width: 20%;">負責人</th>
+                <th>核心職責與執行交付標的</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>推動小組負責人</strong></td>
+                <td><strong>亮儒</strong></td>
+                <td>全面統籌推廣與行銷策略方向、分工落實、KPI 指派、跨部門督導與高階決策回報。</td>
+              </tr>
+              <tr>
+                <td><strong>企劃 ＋ 行銷組</strong></td>
+                <td>企劃行銷團隊</td>
+                <td>規劃客旅 5 階段主題、產製 QA 教學文、新手攻略、短影音腳本、社群導流文與外部 KOL 深度合作。</td>
+              </tr>
+              <tr>
+                <td><strong>第一線客服協作</strong></td>
+                <td><strong>祤庭</strong></td>
+                <td>收集真實玩家痛點與工單回饋，支援開桌流程、房卡服務常見 Q&A 產出，維護售後滿意度與用戶信任。</td>
+              </tr>
+              <tr>
+                <td><strong>數據分析與監控</strong></td>
+                <td><strong>元翔</strong></td>
+                <td>負責 GA/SEO 流量監測，每月逐項測試 ChatGPT / Gemini / Perplexity 之引用率，產出引用成效報表。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="block-subtitle"><i data-lucide="calendar" style="color: var(--accent-gold);"></i> 標準作業月度推進 SOP (Monthly Cadence)</h3>
+        <div class="sop-flow-grid">
+          <div class="sop-card">
+            <div class="sop-time">PHASE 01 · 月初 (W1)</div>
+            <div class="sop-title">熱搜盤點與主題派發</div>
+            <div class="sop-desc">梳理玩家最新痛點、抓取 AI Search 熱門問句，確定本月 8-10 組重點 QA 與攻略題材。</div>
+          </div>
+          <div class="sop-card">
+            <div class="sop-time">PHASE 02 · 月中 (W2-W3)</div>
+            <div class="sop-title">內容產製與多端曝光</div>
+            <div class="sop-desc">企劃產出結構化圖文，客服協同審查常見問題，完成短影音發布與外部 KOL 深度實測鋪排。</div>
+          </div>
+          <div class="sop-card">
+            <div class="sop-time">PHASE 03 · 月底 (W4)</div>
+            <div class="sop-title">引用率實測與數據結算</div>
+            <div class="sop-desc">元翔對標主幹關鍵字於主流 AI 平台提問，統計主動引用比例與 SEO 入口流量轉換率。</div>
+          </div>
+          <div class="sop-card">
+            <div class="sop-time">PHASE 04 · 月度會議</div>
+            <div class="sop-title">未達標主題滾動迭代</div>
+            <div class="sop-desc">亮儒主持月會檢討未被引用主題，調整語義結構或補強外部鏈接，進入次月優化輪迴。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 7: Customer Journey Matrix -->
+      <section class="section-block" id="section-journey">
+        <div class="section-header">
+          <div class="section-badge"><i data-lucide="hash"></i> CHAPTER 07</div>
+          <h2 class="section-title">客戶旅程五階段內容分派全景圖</h2>
+          <p class="section-desc">覆蓋玩家從接觸到忠誠的完整生命週期，打造無死角的 AI 與搜尋觸點。</p>
+        </div>
+
+        <div class="journey-timeline">
+          <div class="journey-step">
+            <div class="journey-phase-name">1. Awareness (認知)</div>
+            <div class="journey-phase-detail">
+              <strong>主題焦點：</strong>產業江湖文化背景、品牌精神短片、武俠棋牌世界觀、外部權威 KOL 體驗推薦。<br>
+              <strong>主責團隊：</strong>企劃組 ＋ 行銷組
+            </div>
+            <div class="journey-phase-owner">建立品牌先入心智</div>
+          </div>
+
+          <div class="journey-step">
+            <div class="journey-phase-name">2. 探索 (註冊體驗)</div>
+            <div class="journey-phase-detail">
+              <strong>主題焦點：</strong>新手入門 QA、暗棋基本走法教學、挑戰任務初學者指南、熱門對弈玩法懶人包。<br>
+              <strong>主責團隊：</strong>企劃組 ＋ 客服祤庭
+            </div>
+            <div class="journey-phase-owner">降低上手摩擦門檻</div>
+          </div>
+
+          <div class="journey-step">
+            <div class="journey-phase-name">3. 比較 (特色對比)</div>
+            <div class="journey-phase-detail">
+              <strong>主題焦點：</strong>各種棋牌玩法優缺點客觀分析、真實用戶實測見證、第三方論壇特色對比解析。<br>
+              <strong>主責團隊：</strong>企劃組 ＋ 行銷組
+            </div>
+            <div class="journey-phase-owner">凸顯俱樂部開桌優勢</div>
+          </div>
+
+          <div class="journey-step">
+            <div class="journey-phase-name">4. 決策 (信任成單)</div>
+            <div class="journey-phase-detail">
+              <strong>主題焦點：</strong>開桌服務費公開標準、房卡批銷安全保證、二元制衡合規承諾、常見疑慮 FAQ。<br>
+              <strong>主責團隊：</strong>客服祤庭 ＋ 企劃組
+            </div>
+            <div class="journey-phase-owner">消除決策安全疑慮</div>
+          </div>
+
+          <div class="journey-step">
+            <div class="journey-phase-name">5. 購買／忠誠 (維運)</div>
+            <div class="journey-phase-detail">
+              <strong>主題焦點：</strong>會員俱樂部開桌進階指南、售後即時服務通道、定期牌友活動反饋與社群回饋。<br>
+              <strong>主責團隊：</strong>客服祤庭 (主導)
+            </div>
+            <div class="journey-phase-owner">打造高 LTV 終生價值</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 8: Interactive Workbench -->
+      <section class="section-block" id="section-workbench">
+        <div class="section-header">
+          <div class="section-badge"><i data-lucide="hash"></i> CHAPTER 08</div>
+          <h2 class="section-title">AI-SEO / GEO 引用潛力評估互動工作台</h2>
+          <p class="section-desc">供推廣與企劃團隊在發布任何文章或攻略前，實時自測是否具備被 AI 主動引用的核心要素。</p>
+        </div>
+
+        <div class="tool-simulator">
+          <div class="tool-title">
+            <i data-lucide="calculator" style="color: var(--accent);"></i>
+            <span>內容 GEO 潛力自檢評分系統 (即時計算)</span>
+          </div>
+
+          <div class="eval-row">
+            <span>1. 首段（前 60 字）是否包含直截了當的量化結論或數值解答？</span>
+            <input type="checkbox" id="check1" onchange="calculateScore()" checked style="width: 20px; height: 20px; accent-color: var(--accent);">
+          </div>
+          <div class="eval-row">
+            <span>2. 標題是否採用口語化、具體情境的長尾問句（非空泛短詞）？</span>
+            <input type="checkbox" id="check2" onchange="calculateScore()" checked style="width: 20px; height: 20px; accent-color: var(--accent);">
+          </div>
+          <div class="eval-row">
+            <span>3. 內文是否包含 HTML Table 結構化數據表或有序步驟？</span>
+            <input type="checkbox" id="check3" onchange="calculateScore()" checked style="width: 20px; height: 20px; accent-color: var(--accent);">
+          </div>
+          <div class="eval-row">
+            <span>4. 頁面是否配置 Schema.org (FAQPage / HowTo) JSON-LD 標記？</span>
+            <input type="checkbox" id="check4" onchange="calculateScore()" style="width: 20px; height: 20px; accent-color: var(--accent);">
+          </div>
+          <div class="eval-row">
+            <span>5. 是否具備具名專家、官方團隊具名背書或 E-E-A-T 經歷佐證？</span>
+            <input type="checkbox" id="check5" onchange="calculateScore()" checked style="width: 20px; height: 20px; accent-color: var(--accent);">
+          </div>
+          <div class="eval-row">
+            <span>6. 是否規劃由外部權威論壇或社群平台導流反向鏈接回流？</span>
+            <input type="checkbox" id="check6" onchange="calculateScore()" style="width: 20px; height: 20px; accent-color: var(--accent);">
+          </div>
+
+          <div class="eval-score-result">
+            <div>
+              <div style="font-size: 13px; font-weight: 700; color: var(--text-muted);">GEO 被引用品質綜合指數</div>
+              <div style="font-size: 24px; font-weight: 900; color: var(--accent); font-family: var(--mono);" id="scoreDisplay">67 / 100 分</div>
+            </div>
+            <div id="scoreFeedback" style="font-size: 13.5px; font-weight: 700; color: var(--text-main);">
+              🟡 具備基本結構，建議補強 Schema.org 標記以啟動 AI 知識面板引用。
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 24px; text-align: center;">
+          <p style="font-size: 13px; color: var(--text-subtle);">
+            本方案為盛碁網絡科技有限公司與盛欣網絡內部專屬執行白皮書，僅供線上戰略展示與指引，嚴禁未授權轉載。
+          </p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <p><strong>盛碁網絡科技有限公司 ＆ 盛欣網絡 ｜ GEO / SEO / AI Search 高效落地策略方案</strong></p>
+    <p>計劃負責人：Howard Liao Ph.D. ｜ 執行督導：亮儒 ｜ 客服協調：祤庭 ｜ 數據追蹤：元翔</p>
+    <p class="font-mono">© 2026-2027 Shengxin & Shengji Network Co., Ltd. All Rights Reserved. 僅供線上瀏覽，不提供實體檔案下載。</p>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast-pill" id="toastPill">
+    <i data-lucide="check-circle" style="width: 16px;"></i>
+    <span id="toastMsg">專案網址已複製至剪貼簿！</span>
+  </div>
+
+  <script>
+    // Lucide Icons
+    lucide.createIcons();
+
+    // Reading Progress Tracking
+    window.addEventListener('scroll', () => {
+      const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      document.getElementById('progressFill').style.width = scrolled + '%';
+
+      // Update Active Navigation Item
+      const sections = document.querySelectorAll('.section-block');
+      const railLinks = document.querySelectorAll('.rail-link');
+      let currentSectionId = '';
+
+      sections.forEach(section => {
+        const top = section.offsetTop - 120;
+        if (winScroll >= top) {
+          currentSectionId = section.getAttribute('id');
+        }
+      });
+
+      railLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + currentSectionId) {
+          link.classList.add('active');
+        }
+      });
+    });
+
+    // Theme Switcher
+    function toggleTheme() {
+      const currentTheme = document.body.getAttribute('data-theme');
+      const newTheme = currentTheme === 'obsidian' ? 'milan' : 'obsidian';
+      document.body.setAttribute('data-theme', newTheme);
+      
+      const btn = document.getElementById('themeBtn');
+      if (newTheme === 'obsidian') {
+        btn.innerHTML = `<i data-lucide="sun" style="width: 16px; height: 16px;"></i><span>米蘭琥珀</span>`;
+      } else {
+        btn.innerHTML = `<i data-lucide="moon" style="width: 16px; height: 16px;"></i><span>深曜石黑</span>`;
+      }
+      lucide.createIcons();
+      showToast(`已切換至「${newTheme === 'obsidian' ? '深曜石黑' : '米蘭琥珀'}」風格`);
+    }
+
+    // Copy Share Link
+    function copyShareLink() {
+      const url = window.location.href;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('已複製 Seminar 024 專案網址！');
+        });
+      } else {
+        showToast('請直接從網址列複製分享！');
+      }
+    }
+
+    // Toast message
+    function showToast(msg) {
+      const toast = document.getElementById('toastPill');
+      document.getElementById('toastMsg').innerText = msg;
+      toast.style.display = 'flex';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 2500);
+    }
+
+    // Calculator logic
+    function calculateScore() {
+      const checks = [
+        document.getElementById('check1').checked,
+        document.getElementById('check2').checked,
+        document.getElementById('check3').checked,
+        document.getElementById('check4').checked,
+        document.getElementById('check5').checked,
+        document.getElementById('check6').checked
+      ];
+      
+      const count = checks.filter(Boolean).length;
+      const score = Math.round((count / 6) * 100);
+      
+      document.getElementById('scoreDisplay').innerText = score + ' / 100 分';
+      const feedback = document.getElementById('scoreFeedback');
+      
+      if (score >= 85) {
+        feedback.innerHTML = '<span style="color:#10B981;">🟢 極優：具備頂級 E-E-A-T 與 Schema 結構，高機率被 AI Overviews / ChatGPT 直接引述！</span>';
+      } else if (score >= 50) {
+        feedback.innerHTML = '<span style="color:#F59E0B;">🟡 良好：具備基本問答框架，建議補全 Schema.org 標記與外鏈協作以衝擊首選摘要。</span>';
+      } else {
+        feedback.innerHTML = '<span style="color:#EF4444;">🔴 偏低：缺乏結構化數據或量化首段，AI 爬蟲易將此內容視為非權威意見而忽略。</span>';
+      }
+    }
+  </script>
+</body>
+</html>
